@@ -38,7 +38,6 @@ const router = createBrowserRouter([
             {
                 path: '/allContest',
                 element: <AllContest />,
-                loader: () => fetch(`${import.meta.env.VITE_API_URL}/contestCount`)
             },
             {
                 path: '/contestDetails/:id',
