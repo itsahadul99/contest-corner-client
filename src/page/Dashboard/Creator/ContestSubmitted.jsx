@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 import DashboardHelmet from "../../../components/DashboardHelmet";
 import Spinner from "../../../components/shared/Spinner";
 import ErrorState from "../../../components/shared/ErrorState";
+import DashHeader from "../../../components/shared/DashHeader";
+import { money } from "../../../utils/contest";
 import { queryKeys } from "../../../utils/queryKeys";
 
 const ContestSubmitted = () => {
@@ -28,53 +30,43 @@ const ContestSubmitted = () => {
     const contests = [...byContest.values()];
 
     return (
-        <div className="py-6">
+        <div>
             <DashboardHelmet title="Contest Submissions" />
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h1 className="font-display text-2xl font-extrabold">Submissions</h1>
-                    <p className="text-sm text-base-content/60">Every contest your participants have entered tasks for — open one to review and declare a winner.</p>
-                </div>
-                <span className="rounded-full bg-primary/10 px-4 py-1.5 text-sm font-bold text-primary">
-                    Contests: {isLoading ? "…" : contests.length}
-                </span>
-            </div>
+            <DashHeader
+                eyebrow="Creator"
+                title="Submissions"
+                subtitle="Every contest your participants have entered tasks for. Open one to review and declare a winner."
+                aside={`${isLoading ? "…" : contests.length} contests`}
+            />
 
             {isLoading ? (
                 <Spinner fullScreen={false} />
             ) : isError ? (
                 <ErrorState />
             ) : contests.length === 0 ? (
-                <p className="py-14 text-center font-medium text-base-content/60">
-                    No submissions yet. Winners will be declared from here once participants submit their tasks.
-                </p>
+                <div className="border-[1.5px] border-dashed border-base-content/50 p-10">
+                    <p className="font-display text-2xl font-semibold">No submissions yet.</p>
+                    <p className="mt-2 text-base-content/70">Winners are declared from here once participants submit their tasks.</p>
+                    <Link to="/dashboard/myCreated" className="btn btn-outline mt-5">Go to my contests</Link>
+                </div>
             ) : (
-                <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                <ul className="border-t-[1.5px] border-base-content">
                     {contests.map((contest) => (
-                        <article key={contest._id} className="flex flex-col justify-between rounded-card bg-base-100 p-6 ring-1 ring-base-300 shadow-soft transition-shadow duration-300 hover:shadow-soft-lg">
-                            <div>
-                                <h2 className="font-display text-base font-bold leading-snug">
-                                    <span className="mr-1 text-base-content/50">Contest:</span>
-                                    {contest.contestName}
-                                </h2>
-                                <p className="mt-3 text-sm text-base-content/70">
-                                    Prize: <span className="font-bold text-primary">{contest.prize}</span>
+                        <li key={contest._id} className="flex flex-wrap items-center justify-between gap-4 border-b border-base-content/40 py-5">
+                            <div className="min-w-0">
+                                <h2 className="text-2xl font-semibold">{contest.contestName}</h2>
+                                <p className="label-mono mt-2 text-base-content/70">
+                                    Prize <span className="text-primary">{money(contest.prize)}</span>
+                                    <span className="mx-2">/</span>
+                                    {contest._count} submission{contest._count === 1 ? "" : "s"}
                                 </p>
                             </div>
-                            <div className="mt-5 flex items-center justify-between gap-3 border-t border-base-300 pt-4">
-                                <span className="rounded-full bg-base-200 px-3 py-1 text-xs font-semibold text-base-content/60">
-                                    {contest._count} submission{contest._count === 1 ? "" : "s"}
-                                </span>
-                                <Link
-                                    to={`/dashboard/contestSubmitDetails/${contest?.contestId}`}
-                                    className="btn btn-primary btn-sm"
-                                >
-                                    View Submission
-                                </Link>
-                            </div>
-                        </article>
+                            <Link to={`/dashboard/contestSubmitDetails/${contest?.contestId}`} className="btn btn-primary btn-sm">
+                                View submissions
+                            </Link>
+                        </li>
                     ))}
-                </div>
+                </ul>
             )}
         </div>
     );

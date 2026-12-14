@@ -92,18 +92,12 @@ const CheckoutForm = ({ contest }) => {
 
     if (alreadyRegistered) {
         return (
-            <div className="space-y-3 py-4 text-center">
-                <span className="inline-flex items-center gap-2 rounded-full bg-success/10 px-4 py-1.5 text-sm font-semibold text-success">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                    You have already joined this contest.
-                </span>
-                <div>
-                    <Link to="/dashboard/myContest" className="btn btn-primary btn-sm">
-                        View my contests
-                    </Link>
-                </div>
+            <div className="border-[1.5px] border-base-content bg-base-200 p-5" role="status">
+                <p className="label-mono text-primary">Already entered</p>
+                <p className="mt-2 font-display text-2xl font-semibold leading-tight">You have already joined this contest.</p>
+                <Link to="/dashboard/myContest" className="btn btn-primary mt-4">
+                    View my contests
+                </Link>
             </div>
         )
     }
@@ -114,31 +108,35 @@ const CheckoutForm = ({ contest }) => {
     const dark = resolvedTheme === 'dark'
 
     return (
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={handleSubmit} aria-busy={loading}>
             {!isFree && (
-                <CardElement
-                    options={{
-                        style: {
-                            base: {
-                                fontSize: '16px',
-                                color: dark ? '#ececf4' : '#424770',
-                                fontFamily: '"Lato", system-ui, sans-serif',
-                                '::placeholder': { color: dark ? '#8a8a9a' : '#aab7c4' },
+                <>
+                    <p className="label-mono text-base-content/70">Card details</p>
+                    <CardElement
+                        options={{
+                            style: {
+                                base: {
+                                    fontSize: '16px',
+                                    color: dark ? '#f1ebdd' : '#16130f',
+                                    fontFamily: '"JetBrains Mono", ui-monospace, monospace',
+                                    '::placeholder': { color: dark ? '#9a9283' : '#7a7466' },
+                                },
+                                invalid: { color: dark ? '#ef7a70' : '#b3261e' },
                             },
-                            invalid: { color: dark ? '#f87171' : '#9e2146' },
-                        },
-                    }}
-                />
+                        }}
+                    />
+                    {!clientSecret && !error && <p className="label-mono mt-2 text-base-content/60" role="status">Preparing secure payment</p>}
+                </>
             )}
-            {isFree && <p className="mb-3 text-sm font-medium text-base-content/70">This contest is free to join — no card needed.</p>}
+            {isFree && <p className="border-l-4 border-primary pl-4 font-medium text-base-content/80">This contest is free to join. No card needed.</p>}
             <button
                 type="submit"
                 disabled={loading || (!isFree && (!stripe || !elements || !clientSecret))}
-                className="btn btn-primary mt-5 w-full disabled:cursor-not-allowed"
+                className="btn btn-primary mt-6 w-full"
             >
-                {loading ? 'Processing…' : isFree ? 'Join Contest' : 'Pay'}
+                {loading ? 'Processing…' : isFree ? 'Join contest' : `Pay $${price.toLocaleString()}`}
             </button>
-            {error && <p role="alert" className="mt-3 text-sm font-medium text-error">{error}</p>}
+            {error && <p role="alert" className="mt-4 border-[1.5px] border-error border-l-4 px-4 py-3 text-sm font-medium text-error">{error}</p>}
         </form>
     );
 };

@@ -2,7 +2,8 @@ import toast from "react-hot-toast";
 import { TbFidgetSpinner } from "react-icons/tb";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import DatePicker from "react-datepicker";
+import ContestFields from "../../../components/ContestFields";
+import DashHeader from "../../../components/shared/DashHeader";
 import { useEffect, useState } from "react";
 import { imageUpload } from "../../../utils";
 import Swal from "sweetalert2";
@@ -11,10 +12,6 @@ import DashboardHelmet from "../../../components/DashboardHelmet";
 import Spinner from "../../../components/shared/Spinner";
 import { queryKeys } from "../../../utils/queryKeys";
 
-const inputClasses =
-    "w-full rounded-btn border border-base-300 bg-base-200 px-4 py-3 text-base-content placeholder:text-base-content/40 focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary";
-const labelClasses = "mb-1.5 block text-sm font-medium text-base-content/70";
-
 const EditContest = () => {
     const { id } = useParams()
     const axiosSecure = useAxiosSecure()
@@ -22,7 +19,8 @@ const EditContest = () => {
     const navigate = useNavigate()
     const [loading, setLoading] = useState(false)
     const [imagePreview, setImagePreview] = useState()
-    const [imageText, setImageText] = useState('Upload Image')
+    const [imageText, setImageText] = useState('Current image kept')
+    const [errors, setErrors] = useState({})
     const [startDate, setStartDate] = useState(new Date())
 
     // Loaded through the authenticated axios instance (plain fetches in route
@@ -47,6 +45,11 @@ const EditContest = () => {
         e.preventDefault()
         setLoading(true)
         const form = e.target;
+        const nextErrors = {}
+        if (!(parseFloat(form.price.value) > 0)) nextErrors.price = 'Prize amount must be greater than 0'
+        if (parseFloat(form.entryFee.value) < 0) nextErrors.entryFee = 'Entry fee cannot be negative'
+        setErrors(nextErrors)
+        if (Object.keys(nextErrors).length) return
         const contestData = {
             contestName: form.name.value.trim(),
             tags: form.type.value,
@@ -94,7 +97,7 @@ const EditContest = () => {
 
     if (isLoading || !contest) {
         return (
-            <div className='flex min-h-[70vh] w-full items-center justify-center'>
+            <div>
                 <DashboardHelmet title="Edit Contest" />
                 <Spinner fullScreen={false} />
             </div>
@@ -102,141 +105,25 @@ const EditContest = () => {
     }
 
     return (
-        <div className='py-6'>
+        <div>
             <DashboardHelmet title="Edit Contest" />
-            <div className="mb-6">
-                <h1 className="font-display text-2xl font-extrabold">Edit Contest</h1>
-                <p className="text-sm text-base-content/60">Update the details below — changes save immediately.</p>
-            </div>
+            <DashHeader eyebrow="Creator" title="Edit contest" subtitle="Update the details below. Changes save immediately." />
 
-            <form onSubmit={handleSubmit} className="rounded-card bg-base-100 p-6 ring-1 ring-base-300 shadow-soft">
-                <div className='grid grid-cols-1 lg:grid-cols-2 gap-10'>
-                    <div className='space-y-6'>
-                        <div>
-                            <label htmlFor='name' className={labelClasses}>Contest Name</label>
-                            <input
-                                className={inputClasses}
-                                name='name'
-                                id='name'
-                                type='text'
-                                defaultValue={contest?.contestName}
-                                placeholder='Contest Name'
-                                required
-                            />
-                        </div>
-
-                        <div>
-                            <label htmlFor='category' className={labelClasses}>Contest Type</label>
-                            <select
-                                required
-                                className={inputClasses}
-                                name='type'
-                                defaultValue={contest?.tags}
-                            >
-                                <option>Article Writing</option>
-                                <option>Marketing Strategy</option>
-                                <option>Digital Advertisement Contests</option>
-                                <option>Gaming Review</option>
-                                <option>Book Review</option>
-                                <option>Movie Review</option>
-                                <option>Business Idea Contest</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label htmlFor='date' className={labelClasses}>Select Deadline</label>
-                            <div className="rounded-btn bg-base-200 p-2 ring-1 ring-base-300 [&_.react-datepicker]:w-full [&_.react-datepicker]:border-none [&_.react-datepicker]:bg-transparent">
-                                <DatePicker
-                                    selected={startDate}
-                                    onChange={setStartDate}
-                                    minDate={new Date()}
-                                    inline
-                                />
-                            </div>
-                        </div>
-                    </div>
-                    <div className='space-y-6'>
-                        <div className='flex items-center justify-around gap-4 rounded-btn bg-base-200 p-4 ring-1 ring-base-300'>
-                            <div className='relative rounded-btn border-4 border-dotted border-base-300 px-5 py-3'>
-                                <div className='flex flex-col w-max mx-auto text-center'>
-                                    <label htmlFor='image'>
-                                        <input
-                                            onChange={e => handleImageChange(e.target.files[0])}
-                                            className='text-sm cursor-pointer w-36 hidden'
-                                            type='file'
-                                            name='image'
-                                            id='image'
-                                            accept='image/*'
-                                            hidden
-                                        />
-                                        <div className='max-w-[180px] truncate rounded-btn bg-primary px-3 py-1 font-semibold text-primary-content cursor-pointer hover:bg-secondary'>
-                                            {imagePreview ? imageText : 'Replace Image'}
-                                        </div>
-                                    </label>
-                                </div>
-                            </div>
-                            <div>
-                                <img className="w-24 h-20 object-cover rounded-btn ring-1 ring-base-300" src={imagePreview || contest?.img} alt="Contest preview" />
-                            </div>
-                        </div>
-                        <div className='flex justify-between gap-4'>
-                            <div className='flex-1'>
-                                <label htmlFor='price' className={labelClasses}>Prize</label>
-                                <input
-                                    min={0.5} step='0.01'
-                                    className={inputClasses}
-                                    name='price'
-                                    id='price'
-                                    type='number'
-                                    placeholder='Price'
-                                    defaultValue={contest?.prize}
-                                    required
-                                />
-                            </div>
-                            <div className='flex-1'>
-                                <label htmlFor='entryFee' className={labelClasses}>Entry Fee</label>
-                                <input
-                                    min={0} step='0.01'
-                                    className={inputClasses}
-                                    name='entryFee'
-                                    type='number'
-                                    placeholder='Entry Fee'
-                                    defaultValue={contest?.entryFee}
-                                    required
-                                />
-                            </div>
-                        </div>
-
-                        <div>
-                            <label htmlFor='taskSubmitted' className={labelClasses}>Task Submitted</label>
-                            <textarea
-                                className={`${inputClasses} h-28`}
-                                name='taskSubmitted'
-                                defaultValue={contest?.taskSubmited}
-                                required
-                            ></textarea>
-                        </div>
-
-                        <div>
-                            <label htmlFor='description' className={labelClasses}>Description</label>
-                            <textarea
-                                id='description'
-                                className={`${inputClasses} h-28`}
-                                name='description'
-                                defaultValue={contest?.description}
-                                required
-                            ></textarea>
-                        </div>
-                    </div>
+            <form onSubmit={handleSubmit}>
+                <ContestFields
+                    contest={contest}
+                    startDate={startDate}
+                    setStartDate={setStartDate}
+                    imageText={imageText}
+                    imagePreview={imagePreview}
+                    onImageChange={handleImageChange}
+                    errors={errors}
+                />
+                <div className="mt-8 flex justify-end border-t-[1.5px] border-base-content pt-6">
+                    <button disabled={loading} type="submit" className="btn btn-primary min-w-48 disabled:cursor-not-allowed">
+                        {loading ? <><TbFidgetSpinner className="animate-spin" /> Saving…</> : "Save changes"}
+                    </button>
                 </div>
-
-                <button
-                    disabled={loading}
-                    type='submit'
-                    className='btn btn-primary w-full mt-6 disabled:cursor-not-allowed'
-                >
-                    {loading ? <TbFidgetSpinner className='animate-spin' /> : 'Update & Continue'}
-                </button>
             </form>
         </div>
     );

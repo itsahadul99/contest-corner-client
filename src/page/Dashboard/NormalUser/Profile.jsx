@@ -7,16 +7,14 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import DashboardHelmet from "../../../components/DashboardHelmet";
 import { queryKeys } from "../../../utils/queryKeys";
-
-const inputClasses =
-    "w-full rounded-btn border border-base-300 bg-base-200 px-4 py-2 text-base-content placeholder:text-base-content/40 focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary";
-const labelClasses = "mb-1.5 block text-sm font-medium text-base-content/70";
+import DashHeader from "../../../components/shared/DashHeader";
 
 const Profile = () => {
     const { user, updateUserProfile } = useAuth();
     const [imagePreview, setImagePreview] = useState();
     const [imageText, setImageText] = useState("Upload Image");
     const [saving, setSaving] = useState(false);
+    const [nameError, setNameError] = useState("");
     const axiosSecure = useAxiosSecure();
     const queryClient = useQueryClient();
 
@@ -27,9 +25,10 @@ const Profile = () => {
         const address = form.address.value.trim();
         const image = form.image.files[0];
         if (!name) {
-            toast.error("Name cannot be empty");
+            setNameError("Name cannot be empty");
             return;
         }
+        setNameError("");
         setSaving(true);
         try {
             // Image is optional — without a new upload we keep the current one.
@@ -80,126 +79,124 @@ const Profile = () => {
     const winRateDisplay = winRate > 0 ? winRate.toFixed(2) : "0";
 
     return (
-        <div className="py-6">
+        <div>
             <DashboardHelmet title="Profile" />
-            <div className="mx-auto max-w-3xl overflow-hidden rounded-card bg-base-100 ring-1 ring-base-300 shadow-soft">
-                {/* Cover */}
-                <div aria-hidden="true" className="relative h-32 bg-gradient-to-r from-primary via-primary to-secondary md:h-36">
-                    <div className="absolute -top-8 right-8 h-28 w-28 rounded-full bg-white/10 blur-2xl" />
-                    <div className="absolute -bottom-10 left-16 h-28 w-28 rounded-full bg-black/10 blur-2xl" />
-                </div>
+            <DashHeader eyebrow="Account" title="My profile" subtitle="Your details and contest record." />
 
-                <div className="px-6 pb-6">
-                    {/* Identity */}
-                    <div className="-mt-12 flex flex-col items-center text-center">
-                        <img
-                            alt={`${user?.displayName || "User"} avatar`}
-                            src={user?.photoURL}
-                            className="h-24 w-24 rounded-full object-cover ring-4 ring-base-100"
-                        />
-                        <h1 className="mt-3 font-display text-2xl font-extrabold">{user?.displayName}</h1>
-                        <p className="text-sm text-base-content/60">{user?.email}</p>
-                        <p className="mt-1 text-sm">
-                            <span className="font-medium text-base-content/50">Address: </span>
-                            <span className="font-semibold">{userDb?.address ? userDb?.address : "Not Provided"}</span>
-                        </p>
-                        <button
-                            className="btn btn-primary btn-sm mt-4"
-                            onClick={() => document.getElementById("my_modal_3").showModal()}
-                        >
-                            Update Profile
-                        </button>
-                    </div>
-
-                    {/* Activity stats */}
-                    <div className="mt-8 rounded-card bg-base-200 p-6">
-                        <h2 className="text-center font-display text-lg font-bold">Your Current Activity Status</h2>
-                        <div className="mt-5 flex flex-col items-center gap-6 sm:flex-row sm:justify-center">
-                            <div className="space-y-1.5 text-center text-sm font-semibold sm:text-left md:text-base">
-                                <p>
-                                    Registration Contest: <span className="text-primary">{attemptedCount}</span> times
-                                </p>
-                                <p>
-                                    Won the Contest: <span className="text-secondary">{completedCount}</span> times
-                                </p>
-                            </div>
-                            <div className="text-center">
-                                <div
-                                    className={`radial-progress ${winRate > 0 ? "text-primary" : "text-base-content/30"}`}
-                                    style={{ "--value": winRateDisplay }}
-                                    role="progressbar"
-                                    aria-valuenow={Math.round(winRate)}
-                                    aria-valuemin={0}
-                                    aria-valuemax={100}
-                                >
-                                    {winRateDisplay}%
-                                </div>
-                                <p className="mt-1 text-xs font-semibold italic text-base-content/60">Win rate</p>
-                            </div>
+            <div className="grid gap-8 lg:grid-cols-[18rem_1fr]">
+                {/* Identity */}
+                <section className="border-[1.5px] border-base-content p-5 lg:self-start">
+                    <img
+                        alt={`${user?.displayName || "User"} avatar`}
+                        src={user?.photoURL}
+                        className="h-28 w-28 rounded-full border-[1.5px] border-base-content object-cover"
+                    />
+                    <h2 className="mt-4 text-2xl font-semibold">{user?.displayName}</h2>
+                    <dl className="mt-3 space-y-3 text-sm">
+                        <div>
+                            <dt className="label-mono text-base-content/60">Email</dt>
+                            <dd className="break-all">{user?.email}</dd>
                         </div>
+                        <div>
+                            <dt className="label-mono text-base-content/60">Address</dt>
+                            <dd>{userDb?.address ? userDb?.address : "Not provided"}</dd>
+                        </div>
+                    </dl>
+                    <button className="btn btn-primary btn-sm mt-5" onClick={() => document.getElementById("my_modal_3").showModal()}>
+                        Update profile
+                    </button>
+                </section>
+
+                {/* Activity stats */}
+                <section aria-labelledby="activity-heading">
+                    <h2 id="activity-heading" className="label-mono border-b-[1.5px] border-base-content pb-2 text-base-content/70">Activity</h2>
+                    <dl className="grid grid-cols-3 border-b border-base-content/40">
+                        <div className="border-r border-base-content/40 py-5 pr-4">
+                            <dt className="label-mono text-base-content/60">Entered</dt>
+                            <dd className="mt-2 font-display text-5xl font-semibold">{attemptedCount}</dd>
+                        </div>
+                        <div className="border-r border-base-content/40 px-4 py-5">
+                            <dt className="label-mono text-base-content/60">Won</dt>
+                            <dd className="mt-2 font-display text-5xl font-semibold">{completedCount}</dd>
+                        </div>
+                        <div className="py-5 pl-4">
+                            <dt className="label-mono text-base-content/60">Win rate</dt>
+                            <dd className="mt-2 font-display text-5xl font-semibold text-primary" aria-label={`${winRateDisplay} percent`}>
+                                {winRateDisplay}<span className="text-2xl">%</span>
+                            </dd>
+                        </div>
+                    </dl>
+                    <div
+                        className="mt-5 h-2 border-[1.5px] border-base-content"
+                        role="progressbar"
+                        aria-label="Win rate"
+                        aria-valuenow={Math.round(winRate)}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                    >
+                        <div className="h-full bg-primary" style={{ width: `${Math.min(100, winRate)}%` }} />
                     </div>
-                </div>
+                    {attemptedCount === 0 && (
+                        <p className="mt-5 text-base-content/70">No entries yet. Join a contest to start your record.</p>
+                    )}
+                </section>
             </div>
 
             {/* Update profile dialog */}
             <dialog id="my_modal_3" className="modal">
-                <div className="modal-box rounded-card bg-base-100">
+                <div className="modal-box border-[1.5px] border-base-content bg-base-100 shadow-hard">
                     <form method="dialog">
-                        <button className="btn btn-circle btn-ghost btn-sm absolute right-2 top-2 text-base-content/60">✕</button>
+                        <button className="btn btn-ghost btn-sm absolute right-2 top-2" aria-label="Close">✕</button>
                     </form>
-                    <form onSubmit={handleUpdate} className="space-y-4">
-                        <h3 className="text-center font-display text-lg font-bold">Update Profile</h3>
+                    <form onSubmit={handleUpdate} className="space-y-5" noValidate>
+                        <h3 className="text-2xl font-semibold">Update profile</h3>
 
                         <div>
-                            <label className={labelClasses} htmlFor="name">
-                                Update Name:
-                            </label>
-                            <input id="name" autoComplete="name" name="name" className={inputClasses} type="text" />
+                            <label className="label-mono mb-1.5 block text-base-content/70" htmlFor="name">Name</label>
+                            <input
+                                id="name"
+                                autoComplete="name"
+                                name="name"
+                                className="input w-full"
+                                type="text"
+                                defaultValue={user?.displayName || ""}
+                                aria-invalid={!!nameError}
+                                aria-describedby="name-err"
+                            />
+                            {nameError && <p id="name-err" role="alert" className="mt-1 text-sm font-medium text-error">{nameError}</p>}
                         </div>
 
-                        {/* Optional photo upload */}
-                        <div className="rounded-btn bg-base-200 p-4">
-                            <div className="flex flex-wrap items-center justify-center gap-4">
-                                <label htmlFor="image" className="cursor-pointer">
-                                    <span className="inline-block max-w-[180px] truncate rounded-full bg-secondary px-4 py-1.5 text-sm font-semibold text-secondary-content hover:bg-primary">
-                                        {imageText}
-                                    </span>
+                        <div>
+                            <label className="label-mono mb-1.5 block text-base-content/70" htmlFor="image">Photo (optional)</label>
+                            <div className="flex items-center gap-4 border-[1.5px] border-dashed border-base-content p-3">
+                                {imagePreview && <img className="h-16 w-16 shrink-0 rounded-full border-[1.5px] border-base-content object-cover" src={imagePreview} alt="New profile preview" />}
+                                <div className="min-w-0 flex-1">
                                     <input
-                                        onChange={(e) => handleImageChange(e.target.files[0])}
-                                        className="sr-only"
+                                        onChange={(e) => e.target.files[0] && handleImageChange(e.target.files[0])}
+                                        className="file-input file-input-sm w-full"
                                         type="file"
                                         name="image"
                                         id="image"
                                         accept="image/*"
                                     />
-                                </label>
-                                {imagePreview && <img className="h-20 w-24 rounded-btn object-cover ring-1 ring-base-300" src={imagePreview} alt="New profile preview" />}
+                                    <p className="mt-1.5 truncate text-sm text-base-content/60">{imageText === "Upload Image" ? "A square photo looks best." : imageText}</p>
+                                </div>
                             </div>
-                            {!imagePreview && <p className="mt-2 text-center text-xs text-base-content/50">Optional — a square photo looks best.</p>}
                         </div>
 
                         <div>
-                            <label className={labelClasses} htmlFor="address">
-                                Address:
-                            </label>
-                            <input name="address" id="address" className={inputClasses} type="text" />
+                            <label className="label-mono mb-1.5 block text-base-content/70" htmlFor="address">Address</label>
+                            <input name="address" id="address" className="input w-full" type="text" defaultValue={userDb?.address || ""} />
                         </div>
 
-                        <button
-                            disabled={saving}
-                            type="submit"
-                            className="btn btn-primary w-full disabled:cursor-not-allowed"
-                        >
-                            {saving ? (
-                                <>
-                                    <FaSpinner className="animate-spin" /> Saving…
-                                </>
-                            ) : (
-                                "Update"
-                            )}
+                        <button disabled={saving} type="submit" className="btn btn-primary w-full disabled:cursor-not-allowed">
+                            {saving ? (<><FaSpinner className="animate-spin" /> Saving…</>) : "Save changes"}
                         </button>
                     </form>
                 </div>
+                <form method="dialog" className="modal-backdrop">
+                    <button aria-label="Close dialog">close</button>
+                </form>
             </dialog>
         </div>
     );

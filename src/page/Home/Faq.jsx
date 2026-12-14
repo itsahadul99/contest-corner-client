@@ -1,4 +1,3 @@
-import { useState } from "react";
 import SectionTitle from "../../components/shared/SectionTitle";
 import Container from "../../components/shared/Container";
 
@@ -35,58 +34,30 @@ const faqs = [
     },
 ];
 
-// eslint-disable-next-line react/prop-types
-function FAQItem({ question, answer, isOpen, onClick, index }) {
+const Faq = () => {
     return (
-        <div className={`overflow-hidden rounded-card ring-1 transition-colors duration-300 ${isOpen ? "bg-base-200 ring-base-300" : "bg-base-100 ring-base-300/70 hover:ring-base-300"}`}>
-            <h3>
-                <button
-                    onClick={onClick}
-                    aria-expanded={isOpen}
-                    aria-controls={`faq-panel-${index}`}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left md:px-6"
-                >
-                    <span className="font-display text-base font-bold md:text-lg">{question}</span>
-                    <span className={`grid h-7 w-7 flex-shrink-0 place-items-center rounded-full transition-all duration-300 ${isOpen ? "rotate-180 bg-primary text-primary-content" : "bg-base-300 text-base-content/70"}`}>
-                        <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </span>
-                </button>
-            </h3>
-            <div id={`faq-panel-${index}`} className={`grid transition-all duration-300 ease-in-out ${isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
-                <div className="overflow-hidden">
-                    <p className="px-5 pb-5 text-sm leading-relaxed text-base-content/70 md:px-6 md:text-base">{answer}</p>
-                </div>
-            </div>
-        </div>
-    );
-}
-
-export default function Faq() {
-    const [openIndex, setOpenIndex] = useState(0);
-
-    const toggleFAQ = (index) => {
-        setOpenIndex(openIndex === index ? null : index);
-    };
-
-    return (
-        <section className="bg-base-100 py-16 md:py-20">
-            <SectionTitle title="Frequently Asked Questions" subTitle="Remove confusion" />
-            <Container>
-                <div className="mx-auto max-w-3xl space-y-3 pt-2">
-                    {faqs.map((faq, index) => (
-                        <FAQItem
-                            key={index}
-                            index={index}
-                            question={faq.question}
-                            answer={faq.answer}
-                            isOpen={openIndex === index}
-                            onClick={() => toggleFAQ(index)}
-                        />
+        <Container>
+            <SectionTitle index={5} subTitle="Questions" title="Things people ask before they enter." />
+            <div className="grid gap-x-12 lg:grid-cols-12">
+                <p className="lg:col-span-4 max-w-sm text-base-content/70">
+                    Still stuck? Every contest page lists its own fee, deadline and task, so you always know what you are signing up for.
+                </p>
+                <div className="mt-8 border-t-[1.5px] border-base-content lg:col-span-8 lg:mt-0">
+                    {faqs.map((f, i) => (
+                        <details key={f.question} className="group border-b border-base-content" open={i === 0}>
+                            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 [&::-webkit-details-marker]:hidden">
+                                <span className="font-display text-xl md:text-2xl font-semibold">{f.question}</span>
+                                <span aria-hidden="true" className="label-mono grid h-8 w-8 shrink-0 place-items-center border-[1.5px] border-base-content text-base group-open:bg-base-content group-open:text-base-100">
+                                    <span className="group-open:hidden">+</span><span className="hidden group-open:inline">−</span>
+                                </span>
+                            </summary>
+                            <p className="max-w-2xl pb-6 text-base-content/75">{f.answer}</p>
+                        </details>
                     ))}
                 </div>
-            </Container>
-        </section>
+            </div>
+        </Container>
     );
-}
+};
+
+export default Faq;

@@ -1,46 +1,58 @@
-/* eslint-disable react/no-unescaped-entities */
+import { useState } from "react";
+import toast from "react-hot-toast";
 import Container from "../../components/shared/Container";
+import useAxiosCommon from "../../hooks/useAxiosCommon";
 
 const NewsLetter = () => {
+    const axiosCommon = useAxiosCommon();
+    const [email, setEmail] = useState('');
+    const [busy, setBusy] = useState(false);
+    const [done, setDone] = useState(false);
+
+    const submit = async e => {
+        e.preventDefault();
+        if (busy) return;
+        setBusy(true);
+        try {
+            await axiosCommon.post('/subscribe', { email });
+            setDone(true);
+            setEmail('');
+            toast.success("You're on the list");
+        } catch (err) {
+            toast.error(err?.response?.data?.message || 'Could not subscribe. Try again.');
+        } finally {
+            setBusy(false);
+        }
+    };
+
     return (
-        <section className="bg-base-100 pb-16 md:pb-24">
-            <Container>
-                <div className="relative overflow-hidden rounded-card bg-gradient-to-r from-primary to-secondary px-6 py-12 text-center text-white shadow-soft md:px-10 md:py-16">
-                    <div aria-hidden="true" className="absolute -left-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
-                    <div aria-hidden="true" className="absolute -bottom-12 -right-8 h-44 w-44 rounded-full bg-black/10 blur-2xl" />
-
-                    <div className="relative mx-auto max-w-xl">
-                        <div aria-hidden="true" className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-white/20 text-3xl backdrop-blur">
-                            📬
-                        </div>
-                        <h2 className="mt-4 font-display text-2xl font-extrabold md:text-3xl">Stay Updated with Contest Corner!</h2>
-                        <p className="mt-3 text-sm text-white/85 md:text-base">
-                            Subscribe to our newsletter to get the latest updates on upcoming contests, exclusive preparation tips, and
-                            much more. Don't miss out on the excitement!
-                        </p>
-
-                        <form
-                            className="mx-auto mt-6 flex max-w-md items-center gap-2 rounded-full bg-white/95 p-1.5 pl-5 shadow-soft"
-                            onSubmit={(e) => e.preventDefault()}
-                        >
-                            <label htmlFor="newsletter-email" className="sr-only">
-                                Email address
-                            </label>
+        <Container>
+            <section className="mt-16 grid gap-8 border-[1.5px] border-base-content bg-primary p-6 text-primary-content shadow-hard md:grid-cols-12 md:p-12">
+                <div className="md:col-span-7">
+                    <p className="label-mono opacity-80">The Friday brief</p>
+                    <h2 className="mt-3 text-5xl font-semibold md:text-7xl">New contests, in your inbox.</h2>
+                </div>
+                <div className="flex flex-col justify-end md:col-span-5">
+                    <p className="mb-4 opacity-90">One short email a week: fresh contests, closing deadlines, and a prep tip. No spam.</p>
+                    {done ? (
+                        <p className="border-[1.5px] border-primary-content p-4 font-semibold" role="status">Thanks. Check your inbox on Friday.</p>
+                    ) : (
+                        <form onSubmit={submit} className="flex border-[1.5px] border-primary-content bg-base-100 text-base-content">
+                            <label htmlFor="newsletter-email" className="sr-only">Email address</label>
                             <input
-                                id="newsletter-email"
-                                type="email"
-                                required
-                                placeholder="Enter your email"
-                                className="w-full bg-transparent text-sm text-base-content outline-none placeholder:text-base-content/40"
+                                id="newsletter-email" type="email" required value={email}
+                                onChange={e => setEmail(e.target.value)}
+                                placeholder="you@email.com"
+                                className="min-w-0 flex-1 bg-transparent px-4 py-3.5 outline-none"
                             />
-                            <button type="submit" className="rounded-full bg-secondary px-5 py-2.5 text-sm font-bold text-secondary-content transition-colors hover:bg-primary">
-                                Subscribe
+                            <button type="submit" disabled={busy} className="bg-base-content px-5 font-semibold text-base-100 hover:bg-secondary disabled:opacity-60">
+                                {busy ? 'Sending…' : 'Subscribe'}
                             </button>
                         </form>
-                    </div>
+                    )}
                 </div>
-            </Container>
-        </section>
+            </section>
+        </Container>
     );
 };
 

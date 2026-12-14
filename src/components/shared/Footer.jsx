@@ -1,60 +1,35 @@
 import { Link } from "react-router-dom";
-import { FaFacebook, FaInstagram, FaLinkedinIn } from "react-icons/fa";
+
+const col = "block py-1 text-sm hover:text-primary hover:underline underline-offset-4";
 
 const Footer = () => {
     return (
-        <footer className="bg-base-200 border-t border-base-300">
-            <div className="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-                {/* Brand */}
-                <div className="space-y-4">
-                    <Link to="/" className="text-2xl lg:text-3xl font-black text-primary font-display tracking-tight">
-                        Contest<span className="text-secondary">Corner</span>
-                    </Link>
-                    <p className="text-sm font-medium text-base-content/70 leading-relaxed max-w-xs">
-                        A community contest platform. Create a contest, enter the ones you love, submit your best work and win real prizes.
-                    </p>
-                    <div className="flex items-center gap-3 pt-1">
-                        <a href="#" aria-label="Contest Corner on Facebook" onClick={e => e.preventDefault()} className="text-base-content/70 hover:text-primary transition-colors"><FaFacebook size={20} /></a>
-                        <a href="#" aria-label="Contest Corner on Instagram" onClick={e => e.preventDefault()} className="text-base-content/70 hover:text-rose-400 transition-colors"><FaInstagram size={20} /></a>
-                        <a href="#" aria-label="Contest Corner on LinkedIn" onClick={e => e.preventDefault()} className="text-base-content/70 hover:text-primary transition-colors"><FaLinkedinIn size={20} /></a>
-                    </div>
-                </div>
-
-                {/* Explore */}
-                <nav aria-label="Explore">
-                    <h6 className="mb-4 text-sm uppercase tracking-wider font-bold text-base-content">Explore</h6>
-                    <ul className="space-y-2 text-sm font-medium text-base-content/70">
-                        <li><Link to="/allContest" className="hover:text-primary transition-colors">All Contests</Link></li>
-                        <li><Link to="/leaderBoard" className="hover:text-primary transition-colors">Leaderboard</Link></li>
-                        <li><Link to="/preparation" className="hover:text-primary transition-colors">Preparation</Link></li>
-                        <li><Link to="/dashboard" className="hover:text-primary transition-colors">Dashboard</Link></li>
-                    </ul>
-                </nav>
-
-                {/* For creators */}
-                <nav aria-label="For creators">
-                    <h6 className="mb-4 text-sm uppercase tracking-wider font-bold text-base-content">For Creators</h6>
-                    <ul className="space-y-2 text-sm font-medium text-base-content/70">
-                        <li><Link to="/dashboard/addContest" className="hover:text-primary transition-colors">Host a Contest</Link></li>
-                        <li><Link to="/dashboard/myCreated" className="hover:text-primary transition-colors">My Contests</Link></li>
-                        <li><Link to="/dashboard/contestSubmitted" className="hover:text-primary transition-colors">Review Submissions</Link></li>
-                    </ul>
-                </nav>
-
-                {/* Legal */}
-                <nav aria-label="Legal">
-                    <h6 className="mb-4 text-sm uppercase tracking-wider font-bold text-base-content">Legal</h6>
-                    <ul className="space-y-2 text-sm font-medium text-base-content/70">
-                        <li><a href="#" className="hover:text-primary transition-colors" onClick={e => e.preventDefault()}>Terms of use</a></li>
-                        <li><a href="#" className="hover:text-primary transition-colors" onClick={e => e.preventDefault()}>Privacy policy</a></li>
-                        <li><a href="#" className="hover:text-primary transition-colors" onClick={e => e.preventDefault()}>Fair play rules</a></li>
-                    </ul>
-                </nav>
-            </div>
-            <div className="border-t border-base-300">
-                <p className="text-center text-sm py-4 text-base-content/60">
-                    © {new Date().getFullYear()} Contest Corner. All rights reserved.
+        <footer className="mt-24 bg-secondary text-secondary-content">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-8">
+                <p className="font-display text-[clamp(3rem,13vw,10rem)] font-semibold leading-[0.85] tracking-tighter">
+                    Contest<span className="text-primary">.</span>Corner
                 </p>
+                <div className="mt-12 grid grid-cols-2 gap-8 border-t border-secondary-content/30 pt-8 md:grid-cols-4">
+                    <p className="col-span-2 max-w-xs text-sm text-secondary-content/75">
+                        Host a contest, enter the ones you like, submit your work and win. Built for writers, marketers, gamers and reviewers.
+                    </p>
+                    <nav aria-label="Explore">
+                        <p className="label-mono mb-2 text-secondary-content/60">Explore</p>
+                        <Link className={col} to="/allContest">All contests</Link>
+                        <Link className={col} to="/leaderBoard">Leaderboard</Link>
+                        <Link className={col} to="/preparation">Preparation</Link>
+                    </nav>
+                    <nav aria-label="Account">
+                        <p className="label-mono mb-2 text-secondary-content/60">Account</p>
+                        <Link className={col} to="/dashboard">Dashboard</Link>
+                        <Link className={col} to="/dashboard/saved">Saved contests</Link>
+                        <Link className={col} to="/dashboard/addContest">Host a contest</Link>
+                    </nav>
+                </div>
+                <div className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-secondary-content/30 pt-4">
+                    <p className="label-mono text-secondary-content/60">© {new Date().getFullYear()} Contest Corner</p>
+                    <p className="label-mono text-secondary-content/60">Made for people who like to compete</p>
+                </div>
             </div>
         </footer>
     );

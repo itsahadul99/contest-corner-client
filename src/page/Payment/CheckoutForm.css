@@ -1,4 +1,4 @@
-/* Stripe CardElement container — surface adapts to the active theme. */
+/* Stripe CardElement container: square, ink border, themed surface. */
 .StripeElement,
 .StripeElementIdeal,
 .StripeElementP24,
@@ -7,14 +7,11 @@
   display: block;
   width: 100%;
   box-sizing: border-box;
-  margin: 10px 0 4px 0;
-  max-width: 560px;
-  padding: 12px 14px;
-  border-radius: 0.625rem;
-  background: var(--b1, #ffffff);
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--bc, #17171e) 12%, transparent);
-  border: 1px solid var(--b3, #e7e7f1);
-  transition: box-shadow 150ms ease, border-color 150ms ease;
+  margin: 8px 0 4px 0;
+  padding: 14px;
+  border-radius: 0;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
 }
 
 .StripeElement--focus,
@@ -22,12 +19,16 @@
 .StripeElementP24--focus,
 .StripeElementEPS--focus,
 .StripeElementFpx--focus {
-  border-color: var(--p, #6366f1);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--p, #6366f1) 18%, transparent);
+  outline: 2px solid var(--accent-red);
+  outline-offset: 0;
+}
+
+.StripeElement--invalid {
+  border-color: oklch(var(--er));
 }
 
 .StripeElement.loading {
-  height: 41.6px;
+  height: 48px;
   opacity: 0.6;
 }
 
@@ -36,20 +37,4 @@
 .StripeElementEPS,
 .StripeElementFpx {
   padding: 0;
-}
-
-.result,
-.error {
-  font-size: 14px;
-  font-weight: 600;
-  margin-top: 10px;
-  margin-bottom: 8px;
-}
-
-.error {
-  color: #e4584c;
-}
-
-.result {
-  color: var(--p, #6366f1);
 }

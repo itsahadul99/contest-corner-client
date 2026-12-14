@@ -1,49 +1,40 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import ContestCard from "../../components/ContestCard";
 import Container from "../../components/shared/Container";
 import SectionTitle from "../../components/shared/SectionTitle";
 import Spinner from "../../components/shared/Spinner";
 import ErrorState from "../../components/shared/ErrorState";
 import useAxiosCommon from "../../hooks/useAxiosCommon";
-import { Link } from "react-router-dom";
 import { queryKeys } from "../../utils/queryKeys";
 
 const PopularContest = () => {
     const axiosCommon = useAxiosCommon();
-    const { data: popularContests = [], isLoading, isError } = useQuery({
+    const { data: contests = [], isLoading, isError } = useQuery({
         queryKey: queryKeys.popularContests(),
-        queryFn: async () => {
-            const { data } = await axiosCommon.get("/popularContests");
-            return data;
-        },
+        queryFn: async () => (await axiosCommon.get("/popularContests")).data,
     });
 
     return (
-        <section className="bg-base-100 py-16 md:py-20">
-            <Container>
-                <SectionTitle title="Top Popular Contests" subTitle="Trending now" />
-                {isLoading ? (
-                    <Spinner fullScreen={false} />
-                ) : isError ? (
-                    <ErrorState />
-                ) : popularContests.length === 0 ? (
-                    <p className="py-16 text-center font-medium text-base-content/60">No popular contests yet — check back soon.</p>
-                ) : (
-                    <>
-                        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-3">
-                            {popularContests.slice(0, 6).map((contest) => (
-                                <ContestCard key={contest._id} contest={contest} />
-                            ))}
-                        </div>
-                        <div className="mt-10 text-center">
-                            <Link to="/allContest" className="btn btn-outline btn-primary rounded-btn px-8">
-                                View all contests
-                            </Link>
-                        </div>
-                    </>
-                )}
-            </Container>
-        </section>
+        <Container>
+            <SectionTitle
+                index={1}
+                subTitle="Trending now"
+                title="Where the crowd is competing."
+                action={<Link to="/allContest" className="label-mono underline underline-offset-4 hover:text-primary">All contests →</Link>}
+            />
+            {isLoading ? (
+                <Spinner fullScreen={false} />
+            ) : isError ? (
+                <ErrorState />
+            ) : contests.length === 0 ? (
+                <p className="border-[1.5px] border-base-content p-10 text-center text-base-content/60">No contests are live yet. Check back soon.</p>
+            ) : (
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+                    {contests.slice(0, 6).map(c => <ContestCard key={c._id} contest={c} />)}
+                </div>
+            )}
+        </Container>
     );
 };
 

@@ -5,13 +5,14 @@ import ErrorState from "../components/shared/ErrorState";
 import useAxiosSecure from "../hooks/useAxiosSecure";
 import Container from "../components/shared/Container";
 import useAuth from "../hooks/useAuth";
+import HelmetTitle from "../components/HelmetTitle";
 import { queryKeys } from "../utils/queryKeys";
 
-// Medal tint for the top three — intentionally brand-accent, not theme-critical.
-const RANK_BADGE = {
-    1: "bg-[#f5b301] text-black shadow-soft",
-    2: "bg-slate-300 text-slate-800 shadow-soft",
-    3: "bg-[#e8873a] text-white shadow-soft",
+// Top three are set larger; rank 1 gets the accent colour.
+const RANK_SIZE = {
+    1: "text-7xl md:text-8xl text-primary",
+    2: "text-6xl md:text-7xl",
+    3: "text-5xl md:text-6xl",
 };
 
 const LeaderBoard = () => {
@@ -30,77 +31,68 @@ const LeaderBoard = () => {
 
     return (
         <div className="min-h-[calc(100vh-380px)] pb-16">
+            <HelmetTitle title="Leaderboard" />
             <Container>
                 <PageHero
                     eyebrow="Hall of fame"
                     title="Leaderboard"
                     subtitle="The creators who won the most contests across the platform. Climb the ranks with your next win."
-                />
+                >
+                    <p className="label-mono">
+                        <span className="text-base-content/60">Your rank </span>
+                        <span className="text-primary">{myRank ? `#${myRank}` : "Not ranked yet"}</span>
+                    </p>
+                </PageHero>
 
                 {isLoading ? (
                     <Spinner fullScreen={false} />
                 ) : isError ? (
                     <ErrorState />
                 ) : leaderBoard.length === 0 ? (
-                    <p className="py-14 text-center font-medium text-base-content/60">
-                        The leaderboard is empty — enter a contest and win to appear here!
-                    </p>
-                ) : (
-                    <div className="overflow-hidden rounded-card bg-base-100 ring-1 ring-base-300 shadow-soft">
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-sm md:text-base">
-                                <thead>
-                                    <tr className="bg-base-200 text-left text-xs uppercase tracking-wide text-base-content/60">
-                                        <th className="px-5 py-3.5 font-semibold md:px-7">Rank</th>
-                                        <th className="px-5 py-3.5 font-semibold md:px-7">Name</th>
-                                        <th className="hidden px-5 py-3.5 font-semibold md:table-cell md:px-7">Email</th>
-                                        <th className="px-5 py-3.5 text-right font-semibold md:px-7">Wins</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {leaderBoard.map((data, idx) => {
-                                        const isMe = data.email === user?.email;
-                                        const rank = idx + 1;
-                                        return (
-                                            <tr
-                                                key={`${data.email}-${idx}`}
-                                                className={`border-t border-base-300 transition-colors hover:bg-base-200/60 ${
-                                                    isMe ? "bg-primary/5 ring-1 ring-inset ring-primary/40" : ""
-                                                }`}
-                                            >
-                                                <td className="px-5 py-3.5 md:px-7">
-                                                    <span
-                                                        className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-sm font-extrabold ${
-                                                            rank <= 3 ? RANK_BADGE[rank] : "bg-base-200 text-base-content/70"
-                                                        }`}
-                                                    >
-                                                        {rank}
-                                                    </span>
-                                                </td>
-                                                <td className="px-5 py-3.5 font-semibold md:px-7">
-                                                    {data.name ? data.name : "Unknown"}
-                                                    {isMe && (
-                                                        <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary-content">
-                                                            You
-                                                        </span>
-                                                    )}
-                                                </td>
-                                                <td className="hidden px-5 py-3.5 text-base-content/60 md:table-cell md:px-7">{data.email}</td>
-                                                <td className="px-5 py-3.5 text-right font-extrabold text-primary md:px-7">{data.winCount}</td>
-                                            </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <div className="flex items-center justify-between gap-3 border-t border-base-300 bg-base-100 px-5 py-4 md:px-7">
-                            <p className="text-sm font-medium text-base-content/60">Your rank</p>
-                            <p className="rounded-full bg-primary/10 px-4 py-1.5 text-sm font-extrabold text-primary">
-                                {myRank ?? "Not Available"}
-                            </p>
-                        </div>
+                    <div className="border-[1.5px] border-dashed border-base-content px-6 py-14">
+                        <p className="label-mono text-primary">Empty</p>
+                        <h2 className="mt-3 text-4xl font-semibold">No winners yet.</h2>
+                        <p className="mt-2 text-base-content/70">Enter a contest and win to appear here.</p>
                     </div>
+                ) : (
+                    <ol className="border-t-[1.5px] border-base-content">
+                        <li className="label-mono hidden grid-cols-[6rem_1fr_6rem] gap-4 border-b border-base-content px-2 py-2 text-base-content/60 md:grid">
+                            <span>Rank</span><span>Contestant</span><span className="text-right">Wins</span>
+                        </li>
+                        {leaderBoard.map((data, idx) => {
+                            const isMe = data.email === user?.email;
+                            const rank = idx + 1;
+                            return (
+                                <li
+                                    key={`${data.email}-${idx}`}
+                                    aria-current={isMe ? "true" : undefined}
+                                    className={`grid grid-cols-[4rem_1fr_auto] items-center gap-3 border-b border-base-content/40 px-2 py-4 md:grid-cols-[6rem_1fr_6rem] md:gap-4 ${isMe ? "bg-base-200 outline outline-[1.5px] -outline-offset-1 outline-primary" : ""}`}
+                                >
+                                    <span className={`font-display font-semibold leading-none tabular-nums ${RANK_SIZE[rank] || "text-3xl text-base-content/60 md:text-4xl"}`}>
+                                        {String(rank).padStart(2, "0")}
+                                    </span>
+                                    <div className="flex min-w-0 items-center gap-3">
+                                        {data.photo || data.image || data.img ? (
+                                            <img src={data.photo || data.image || data.img} alt="" className="h-11 w-11 shrink-0 border-[1.5px] border-base-content object-cover md:h-12 md:w-12" />
+                                        ) : (
+                                            <span className="grid h-11 w-11 shrink-0 place-items-center border-[1.5px] border-base-content font-display text-xl md:h-12 md:w-12" aria-hidden="true">{(data.name || "?")[0]}</span>
+                                        )}
+                                        <div className="min-w-0">
+                                            <p className={`truncate font-display font-semibold leading-tight ${rank <= 3 ? "text-2xl md:text-3xl" : "text-xl"}`}>
+                                                {data.name || "Unknown"}
+                                                {isMe && <span className="label-mono ml-2 align-middle text-primary">You</span>}
+                                            </p>
+                                            <p className="label-mono truncate normal-case text-base-content/60">{data.email}</p>
+                                        </div>
+                                    </div>
+                                    <p className="text-right">
+                                        <span className={`font-display font-semibold tabular-nums ${rank <= 3 ? "text-4xl" : "text-3xl"}`}>{data.winCount}</span>
+                                        <span className="label-mono ml-1.5 text-base-content/60">{data.winCount === 1 ? "win" : "wins"}</span>
+                                    </p>
+                                </li>
+                            );
+                        })}
+                    </ol>
                 )}
             </Container>
         </div>

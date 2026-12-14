@@ -24,6 +24,8 @@ export const queryKeys = {
     all: ['contests', 'all'],
     // Public accepted listing, paginated by tag.
     list: (page = 0, size = 10, tag = '') => ['contests', page, size, tag],
+    // Filtered public browse; params is the full server query object.
+    browse: params => ['contests', 'browse', params],
     details: id => ['contestDetails', id],
     edit: id => ['editContest', id],
     myCreated: email => ['myContest', email],

@@ -1,16 +1,18 @@
 /* eslint-disable react/prop-types */
-const SectionTitle = ({ title, subTitle }) => {
+
+// Editorial section header: ruled top, mono eyebrow (with optional issue
+// number), large serif headline, optional action link on the right.
+const SectionTitle = ({ title, subTitle, index, action }) => {
     return (
-        <div className="text-center my-8 lg:my-10 px-4">
-            {subTitle && (
-                <span className="inline-block text-xs md:text-sm font-bold uppercase tracking-[0.2em] text-secondary bg-secondary/10 px-4 py-1.5 rounded-full">
+        <div className="mt-14 mb-8 lg:mt-20 lg:mb-10 border-t-[1.5px] border-base-content pt-3">
+            <div className="flex items-baseline justify-between gap-4">
+                <p className="label-mono text-base-content/70">
+                    {index !== undefined && <span className="text-primary mr-2">{String(index).padStart(2, '0')}</span>}
                     {subTitle}
-                </span>
-            )}
-            <h2 className="mt-3 text-2xl md:text-3xl lg:text-4xl font-bold text-base-content font-display">
-                {title}
-            </h2>
-            <div className="mx-auto mt-4 h-1 w-16 rounded-full bg-gradient-to-r from-primary to-secondary" />
+                </p>
+                {action}
+            </div>
+            <h2 className="mt-3 max-w-3xl text-4xl md:text-5xl lg:text-6xl font-semibold">{title}</h2>
         </div>
     );
 };

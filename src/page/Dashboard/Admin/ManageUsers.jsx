@@ -7,15 +7,17 @@ import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import DashboardHelmet from "../../../components/DashboardHelmet";
 import ErrorState from "../../../components/shared/ErrorState";
 import { queryKeys } from "../../../utils/queryKeys";
+import DashHeader from "../../../components/shared/DashHeader";
+import StatusTag from "../../../components/shared/StatusTag";
+import { useState } from "react";
 
-const ROLE_BADGE = {
-    admin: "bg-primary/10 text-primary",
-    creator: "bg-secondary/10 text-secondary",
-    user: "bg-base-300 text-base-content/70",
-};
+const ROLE_TONE = { admin: "solid", creator: "outline", user: "muted" };
+const ROLES = ["all", "admin", "creator", "user"];
 
 const ManageUsers = () => {
     const axiosSecure = useAxiosSecure();
+    const [search, setSearch] = useState("");
+    const [roleFilter, setRoleFilter] = useState("all");
     const { data: users = [], refetch, isLoading, isError } = useQuery({
         queryKey: queryKeys.users(),
         queryFn: async () => {
@@ -26,7 +28,7 @@ const ManageUsers = () => {
 
     const handleDelete = async (user) => {
         if (user?.role === "admin") {
-            toast.warning("Admins cannot be deleted");
+            toast.error("Admins cannot be deleted");
             return;
         }
         const { isConfirmed } = await Swal.fire({
@@ -34,9 +36,7 @@ const ManageUsers = () => {
             text: `Delete "${user?.name || user?.email}"? This cannot be undone.`,
             icon: "warning",
             showCancelButton: true,
-            confirmButtonColor: "#d33",
-            cancelButtonColor: "#3085d6",
-            confirmButtonText: "Yes, delete",
+                        confirmButtonText: "Yes, delete",
         });
         if (!isConfirmed) return;
         try {
@@ -52,66 +52,99 @@ const ManageUsers = () => {
         }
     };
 
+    const q = search.trim().toLowerCase();
+    const visible = users.filter((u) =>
+        (roleFilter === "all" || (u?.role || "user") === roleFilter) &&
+        (!q || `${u?.name || ""} ${u?.email || ""}`.toLowerCase().includes(q))
+    );
+
     return (
-        <div className="py-6">
+        <div>
             <DashboardHelmet title="Manage Users" />
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h1 className="font-display text-2xl font-extrabold">Manage Users</h1>
-                    <p className="text-sm text-base-content/60">Change roles, block accounts, or remove users.</p>
-                </div>
-                <span className="rounded-full bg-primary/10 px-4 py-1.5 text-sm font-bold text-primary">
-                    Total users: {isLoading ? "…" : users.length}
-                </span>
-            </div>
+            <DashHeader
+                eyebrow="Admin"
+                title="Manage users"
+                subtitle="Change roles, block accounts, or remove users."
+                aside={`${isLoading ? "…" : users.length} users`}
+            />
 
             {isLoading ? (
                 <Spinner fullScreen={false} />
             ) : isError ? (
                 <ErrorState />
             ) : users.length === 0 ? (
-                <p className="py-14 text-center font-medium text-base-content/60">No users yet — they appear as they sign up.</p>
+                <p className="border-[1.5px] border-dashed border-base-content/50 p-10 font-medium text-base-content/70">
+                    No users yet. They appear here as people sign up.
+                </p>
             ) : (
-                <div className="overflow-hidden rounded-card bg-base-100 ring-1 ring-base-300 shadow-soft">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-sm">
-                            <thead>
-                                <tr className="bg-base-200 text-left text-xs uppercase tracking-wide text-base-content/60">
-                                    <th className="px-5 py-3.5 font-semibold md:px-6">#</th>
-                                    <th className="px-5 py-3.5 font-semibold md:px-6">Name</th>
-                                    <th className="px-5 py-3.5 font-semibold md:px-6">Email</th>
-                                    <th className="px-5 py-3.5 font-semibold md:px-6">Status</th>
-                                    <th className="px-5 py-3.5 font-semibold md:px-6">Role</th>
-                                    <th className="px-5 py-3.5 font-semibold md:px-6">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {users.map((user, idx) => (
-                                    <tr key={user?._id} className={`border-t border-base-300 transition-colors hover:bg-base-200/60 ${idx % 2 ? "bg-base-100" : "bg-base-100"}`}>
-                                        <td className="px-5 py-3 text-base-content/50 md:px-6">{idx + 1}</td>
-                                        <td className="px-5 py-3 font-semibold md:px-6">{user?.name || "Not Found"}</td>
-                                        <td className="px-5 py-3 text-base-content/70 md:px-6">{user?.email}</td>
-                                        <td className="px-5 py-3 md:px-6">
-                                            {user?.status === "blocked" ? (
-                                                <span className="rounded-full bg-error/10 px-3 py-1 text-xs font-semibold capitalize text-error">Blocked</span>
-                                            ) : (
-                                                <span className="rounded-full bg-success/10 px-3 py-1 text-xs font-semibold capitalize text-success">Active</span>
-                                            )}
-                                        </td>
-                                        <td className="px-5 py-3 md:px-6">
-                                            <span className={`inline-block rounded-full px-3 py-1 text-xs font-bold capitalize ${ROLE_BADGE[user?.role] || ROLE_BADGE.user}`}>
-                                                {user?.role}
-                                            </span>
-                                        </td>
-                                        <td className="px-5 py-3 md:px-6">
-                                            <DropdownMenu user={user} handleDelete={handleDelete} refetch={refetch} />
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                <>
+                    <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+                        <div className="w-full sm:max-w-xs">
+                            <label htmlFor="user-search" className="label-mono mb-1.5 block text-base-content/70">Search</label>
+                            <input
+                                id="user-search"
+                                type="search"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder="Name or email"
+                                className="input w-full"
+                            />
+                        </div>
+                        <div role="group" aria-label="Filter by role" className="flex flex-wrap gap-2">
+                            {ROLES.map((r) => (
+                                <button
+                                    key={r}
+                                    type="button"
+                                    aria-pressed={roleFilter === r}
+                                    onClick={() => setRoleFilter(r)}
+                                    className={`label-mono border-[1.5px] border-base-content px-3 py-2 ${roleFilter === r ? "bg-base-content text-base-100" : "hover:bg-base-200"}`}
+                                >
+                                    {r}
+                                </button>
+                            ))}
+                        </div>
                     </div>
-                </div>
+
+                    {visible.length === 0 ? (
+                        <p className="border-[1.5px] border-dashed border-base-content/50 p-10 font-medium text-base-content/70">
+                            No users match that filter.{" "}
+                            <button type="button" className="text-primary underline" onClick={() => { setSearch(""); setRoleFilter("all"); }}>
+                                Clear filters
+                            </button>
+                        </p>
+                    ) : (
+                        <div className="overflow-x-auto border-[1.5px] border-base-content">
+                            <table className="table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Status</th>
+                                        <th>Role</th>
+                                        <th><span className="sr-only">Actions</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {visible.map((user, idx) => (
+                                        <tr key={user?._id} className="hover:bg-base-200/60">
+                                            <td className="label-mono text-base-content/60">{idx + 1}</td>
+                                            <td className="font-semibold">{user?.name || "Not found"}</td>
+                                            <td className="text-base-content/70">{user?.email}</td>
+                                            <td>
+                                                {user?.status === "blocked" ? <StatusTag tone="error">Blocked</StatusTag> : <StatusTag tone="success">Active</StatusTag>}
+                                            </td>
+                                            <td><StatusTag tone={ROLE_TONE[user?.role] || "muted"}>{user?.role || "user"}</StatusTag></td>
+                                            <td className="text-right">
+                                                <DropdownMenu user={user} handleDelete={handleDelete} refetch={refetch} />
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                </>
             )}
         </div>
     );

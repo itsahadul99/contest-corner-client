@@ -1,140 +1,113 @@
 import { useContext, useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { AuthContext } from "../../providers/AuthProvider";
 import toast from "react-hot-toast";
+import { AuthContext } from "../../providers/AuthProvider";
 import Spinner from "./Spinner";
+
+const NAV = [
+    { to: '/', label: 'Home', end: true },
+    { to: '/allContest', label: 'Contests' },
+    { to: '/leaderBoard', label: 'Leaderboard' },
+    { to: '/preparation', label: 'Prepare' },
+];
+
+const linkClass = ({ isActive }) =>
+    `label-mono py-2 border-b-2 transition-colors ${isActive ? 'border-primary text-base-content' : 'border-transparent text-base-content/70 hover:text-base-content'}`;
 
 const Navbar = () => {
     const { user, logOut, loading } = useContext(AuthContext)
-    const links = <>
-        <li>
-            <NavLink to='/' className={({ isActive }) =>
-                isActive
-                    ? "text-primary pb-1 border-b-0 lg:border-b-2 border-secondary font-bold"
-                    : "font-bold hover:text-secondary "
-            }>
-                Home</NavLink>
-        </li>
-        <li>
-            <NavLink to='/allContest' className={({ isActive }) =>
-                isActive
-                    ? "text-primary pb-1 border-b-0 lg:border-b-2 border-secondary font-bold"
-                    : "font-bold hover:text-secondary"
-            }>
-                All Contest</NavLink>
-        </li>
-        <li>
-            <NavLink to='/preparation' className={({ isActive }) =>
-                isActive
-                    ? "text-primary pb-1 border-b-0 lg:border-b-2 border-secondary font-bold"
-                    : "font-bold hover:text-secondary"
-            }>
-             Preparation</NavLink>
-        </li>
-        <li>
-            <NavLink to='/leaderBoard' className={({ isActive }) =>
-                isActive
-                    ? "text-primary pb-1 border-b-0 lg:border-b-2 border-secondary font-bold"
-                    : "font-bold hover:text-secondary"
-            }>
-                Leaderboard</NavLink>
-        </li>
-
-    </>
-    // Initialise from the saved theme so a reload doesn't flash back to light
-    // or lose the user's preference.
+    const [open, setOpen] = useState(false)
+    const [menu, setMenu] = useState(false)
     const [theme, setTheme] = useState(() => {
-        try {
-            return localStorage.getItem('theme') || 'light'
-        } catch {
-            return 'light'
-        }
+        try { return localStorage.getItem('theme') || 'light' } catch { return 'light' }
     })
-    // Apply on every change and persist it.
     useEffect(() => {
-        document.querySelector('html')?.setAttribute('data-theme', theme)
-        try {
-            localStorage.setItem('theme', theme)
-        } catch {
-            /* storage unavailable — theme just won't persist */
-        }
+        document.documentElement.setAttribute('data-theme', theme)
+        try { localStorage.setItem('theme', theme) } catch { /* ignore */ }
     }, [theme]);
 
-    const handleToggle = e => {
-        setTheme(e.target.checked ? 'dark' : 'light')
-    }
     const handleLogOut = () => {
         logOut()
-            .then(() => {
-                toast.success('Successfully logged out!')
-            })
-            .catch(error => {
-                toast.error(`${error.message}`)
-            })
+            .then(() => toast.success('Successfully logged out!'))
+            .catch(error => toast.error(`${error.message}`))
+        setMenu(false)
     }
-    if (loading) {
-        return <Spinner />
-    }
+    if (loading) return <Spinner />
+
     return (
-        <header className="sticky top-0 z-30 bg-base-100/80 backdrop-blur-md border-b border-base-300/60">
-            <div className="navbar py-2.5 max-w-7xl mx-auto px-4">
-                <div className="navbar-start">
-                    <div className="dropdown">
-                        <div tabIndex={0} role="button" className="btn btn-ghost lg:hidden" aria-label="Open menu">
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h8m-8 6h16" /></svg>
-                        </div>
-                        <ul tabIndex={0} className="menu menu-sm dropdown-content mt-3 z-20 p-2 shadow bg-base-100 rounded-box w-52">
-                            {links}
-                        </ul>
-                    </div>
-                    <Link to='/' className="text-xl md:text-2xl lg:text-3xl font-black text-primary font-display tracking-tight">Contest <span className=" text-secondary">Corner</span></Link>
-                </div>
-                <div className="navbar-end">
-                    <div className="flex justify-center gap-3 items-center">
-                        <div className="hidden lg:block">
-                            <ul className="flex gap-5 items-center mr-3">
-                                {links}
-                            </ul>
-                        </div>
-                        <div className="dropdown dropdown-end">
-                            {
-                                user ?
-                                    <div className="dropdown dropdown-end">
-                                        <div tabIndex={0} role="button" className="btn btn-ghost btn-circle avatar">
-                                            <div className="w-10 rounded-full">
-                                                <img alt={`${user?.displayName || 'User'} avatar`} src={user?.photoURL} />
-                                            </div>
+        <header className="sticky top-0 z-30 bg-base-100 border-b-[1.5px] border-base-content">
+            <div className="max-w-7xl mx-auto flex h-16 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+                <Link to="/" className="font-display text-2xl md:text-[1.7rem] font-semibold tracking-tight leading-none">
+                    Contest<span className="text-primary">.</span>Corner
+                </Link>
+
+                <nav className="hidden lg:flex items-center gap-7" aria-label="Main">
+                    {NAV.map(n => <NavLink key={n.to} to={n.to} end={n.end} className={linkClass}>{n.label}</NavLink>)}
+                </nav>
+
+                <div className="flex items-center gap-2">
+                    <button
+                        onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                        className="label-mono border-[1.5px] border-base-content px-2.5 py-1.5 hover:bg-base-content hover:text-base-100"
+                        aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+                    >
+                        {theme === 'dark' ? 'Light' : 'Dark'}
+                    </button>
+
+                    {user ? (
+                        <div className="relative">
+                            <button
+                                onClick={() => setMenu(!menu)}
+                                aria-expanded={menu}
+                                aria-label="Account menu"
+                                className="block h-9 w-9 overflow-hidden border-[1.5px] border-base-content bg-base-200"
+                            >
+                                {user.photoURL
+                                    ? <img src={user.photoURL} alt="" className="h-full w-full object-cover" />
+                                    : <span className="font-display text-lg">{user.displayName?.[0] || '?'}</span>}
+                            </button>
+                            {menu && (
+                                <>
+                                    <div className="fixed inset-0 z-10" onClick={() => setMenu(false)} aria-hidden="true" />
+                                    <div className="absolute right-0 z-20 mt-2 w-60 border-[1.5px] border-base-content bg-base-100 shadow-hard">
+                                        <div className="border-b border-base-content px-4 py-3">
+                                            <p className="font-display text-lg truncate">{user.displayName}</p>
+                                            <p className="text-xs text-base-content/60 truncate">{user.email}</p>
                                         </div>
-                                        <div tabIndex={0} className="mt-3 z-20 bg-base-200 space-y-2 shadow menu menu-sm dropdown-content rounded-box w-52 font-bold *:p-2 text-center">
-                                            <p className="w-full hover:bg-base-300 rounded">{user?.displayName}</p>
-                                            <Link to='/dashboard' className="w-full hover:bg-base-300 rounded cursor-pointer">Dashboard</Link>
-                                            <button className="hover:bg-base-300 rounded" onClick={handleLogOut}>Logout</button>
-                                        </div>
+                                        <Link onClick={() => setMenu(false)} to="/dashboard" className="block px-4 py-2.5 text-sm font-semibold hover:bg-base-content hover:text-base-100">Dashboard</Link>
+                                        <Link onClick={() => setMenu(false)} to="/dashboard/saved" className="block px-4 py-2.5 text-sm font-semibold hover:bg-base-content hover:text-base-100">Saved contests</Link>
+                                        <Link onClick={() => setMenu(false)} to="/dashboard/profile" className="block px-4 py-2.5 text-sm font-semibold hover:bg-base-content hover:text-base-100">Profile</Link>
+                                        <button onClick={handleLogOut} className="block w-full border-t border-base-content px-4 py-2.5 text-left text-sm font-semibold hover:bg-primary hover:text-primary-content">Log out</button>
                                     </div>
-                                    : <>
-                                        <div className="flex gap-2 items-center">
-                                            <Link to="login"><button className="btn btn-outline btn-xs hover:bg-secondary lg:btn-sm border-primary text-primary">LogIn </button></Link>
-                                        </div>
-                                    </>
-                            }
+                                </>
+                            )}
                         </div>
-                        <div>
-                            <label className="cursor-pointer grid place-items-center" title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>
-                                <input
-                                    onChange={handleToggle}
-                                    type="checkbox"
-                                    checked={theme === 'dark'}
-                                    aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-                                    className="toggle theme-controller bg-base-content row-start-1 col-start-1 col-span-2"
-                                />
-                                <svg className="col-start-1 row-start-1 stroke-base-100 fill-base-100" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="5" /><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" /></svg>
-                                <svg className="col-start-2 row-start-1 stroke-base-100 fill-base-100" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-                            </label>
-                        </div>
-                    </div>
+                    ) : (
+                        <Link to="/login" className="btn btn-primary btn-sm h-9 min-h-0">Log in</Link>
+                    )}
+
+                    <button
+                        onClick={() => setOpen(!open)}
+                        className="lg:hidden label-mono border-[1.5px] border-base-content px-2.5 py-1.5"
+                        aria-expanded={open}
+                        aria-label="Toggle navigation"
+                    >
+                        {open ? 'Close' : 'Menu'}
+                    </button>
                 </div>
             </div>
-        </header >
+
+            {open && (
+                <nav className="lg:hidden border-t-[1.5px] border-base-content bg-base-100" aria-label="Mobile">
+                    {NAV.map(n => (
+                        <NavLink
+                            key={n.to} to={n.to} end={n.end} onClick={() => setOpen(false)}
+                            className={({ isActive }) => `block border-b border-base-300 px-4 py-4 font-display text-2xl ${isActive ? 'text-primary' : ''}`}
+                        >{n.label}</NavLink>
+                    ))}
+                </nav>
+            )}
+        </header>
     );
 };
 

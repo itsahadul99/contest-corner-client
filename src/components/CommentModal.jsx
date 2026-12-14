@@ -1,5 +1,5 @@
 import { Dialog, Transition, TransitionChild, DialogPanel, DialogTitle } from "@headlessui/react";
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import toast from "react-hot-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import useAxiosSecure from "../hooks/useAxiosSecure";
@@ -9,6 +9,7 @@ import { queryKeys } from "../utils/queryKeys";
 const CommentModal = ({ setModalOpen, isOpen, id }) => {
     const axiosSecure = useAxiosSecure();
     const queryClient = useQueryClient();
+    const [saving, setSaving] = useState(false);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -18,6 +19,7 @@ const CommentModal = ({ setModalOpen, isOpen, id }) => {
             return;
         }
         const updateContest = { comment };
+        setSaving(true);
         try {
             const { data } = await axiosSecure.patch(`/contests/update/${id}`, updateContest);
             if (data.modifiedCount > 0) {
@@ -27,6 +29,8 @@ const CommentModal = ({ setModalOpen, isOpen, id }) => {
             }
         } catch (err) {
             toast.error(err?.response?.data?.message || "Could not save the comment");
+        } finally {
+            setSaving(false);
         }
     };
 
@@ -42,7 +46,7 @@ const CommentModal = ({ setModalOpen, isOpen, id }) => {
                     leaveFrom="opacity-100"
                     leaveTo="opacity-0"
                 >
-                    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm" />
+                    <div className="fixed inset-0 bg-base-content/60" />
                 </TransitionChild>
 
                 <div className="fixed inset-0 overflow-y-auto">
@@ -56,29 +60,29 @@ const CommentModal = ({ setModalOpen, isOpen, id }) => {
                             leaveFrom="opacity-100 scale-100"
                             leaveTo="opacity-0 scale-95"
                         >
-                            <DialogPanel className="w-full max-w-md transform overflow-hidden rounded-card bg-base-100 p-6 text-left align-middle shadow-soft-lg ring-1 ring-base-300 transition-all">
-                                <DialogTitle as="h3" className="text-center font-display text-lg font-bold leading-6 text-base-content">
-                                    Write a comment
+                            <DialogPanel className="w-full max-w-md transform overflow-hidden border-[1.5px] border-base-content bg-base-100 p-6 text-left align-middle shadow-hard transition-all">
+                                <DialogTitle as="h3" className="font-display text-2xl font-semibold text-base-content">
+                                    Add a note
                                 </DialogTitle>
                                 <form onSubmit={handleSubmit} className="mt-5 space-y-4">
                                     <div>
-                                        <label htmlFor="comment-text" className="sr-only">
-                                            Comment
+                                        <label htmlFor="comment-text" className="label-mono mb-1.5 block text-base-content/70">
+                                            Note to the creator
                                         </label>
                                         <textarea
                                             id="comment-text"
                                             name="comment"
                                             rows={4}
-                                            className="w-full rounded-btn bg-base-200 p-4 text-sm text-base-content ring-1 ring-base-300 placeholder:text-base-content/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                            className="textarea w-full p-4 text-sm"
                                             placeholder="Write a note explaining your decision…"
                                         />
                                     </div>
                                     <div className="flex justify-end gap-3">
-                                        <button type="button" onClick={() => setModalOpen(false)} className="btn btn-ghost btn-sm text-base-content/70 hover:bg-base-200">
+                                        <button type="button" onClick={() => setModalOpen(false)} className="btn btn-outline btn-sm">
                                             Cancel
                                         </button>
-                                        <button type="submit" className="btn btn-primary btn-sm">
-                                            Submit Comment
+                                        <button type="submit" disabled={saving} className="btn btn-primary btn-sm disabled:cursor-not-allowed">
+                                            {saving ? "Saving…" : "Submit comment"}
                                         </button>
                                     </div>
                                 </form>

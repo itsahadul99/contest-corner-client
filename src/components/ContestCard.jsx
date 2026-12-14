@@ -1,87 +1,42 @@
 /* eslint-disable react/prop-types */
 import { Link } from "react-router-dom";
+import BookmarkButton from "./BookmarkButton";
+import { formatDate, isEnded, isFree, money, timeLeft } from "../utils/contest";
 
+// Editorial card: cover image in a ruled frame, giant prize figure, mono meta.
 const ContestCard = ({ contest }) => {
-    const {
-        contestName,
-        deadline,
-        description,
-        entryFee,
-        img,
-        participation,
-        prize,
-        tags,
-        _id,
-    } = contest;
-
-    const isFree = !entryFee || Number(entryFee) <= 0
-    const deadlineLabel = deadline ? new Date(deadline).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : ''
-    const ended = deadline && new Date(deadline) < new Date()
+    const { contestName, deadline, description, entryFee, img, participation, prize, tags, _id } = contest
+    const ended = isEnded(contest)
 
     return (
-        <article className="group w-full max-w-sm mx-auto flex flex-col overflow-hidden rounded-card bg-base-100 shadow-soft ring-1 ring-base-300 hover:shadow-soft-lg hover:-translate-y-1 transition-all duration-300">
-            {/* Image */}
-            <div className="relative h-48 overflow-hidden bg-base-200">
-                {img ? (
-                    <img
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        src={img}
-                        alt={`${contestName || 'Contest'} thumbnail`}
-                        loading="lazy"
-                    />
-                ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-primary/40 to-secondary/40" />
-                )}
-                {/* Tag badge */}
-                <span className="absolute top-3 right-3 rounded-full bg-base-100/90 px-3 py-1 text-xs font-bold text-base-content shadow-sm capitalize">
-                    {tags || 'General'}
-                </span>
-                {isFree && (
-                    <span className="absolute top-3 left-3 rounded-full bg-secondary px-3 py-1 text-xs font-bold text-secondary-content shadow-sm">
-                        Free
-                    </span>
-                )}
-                {ended && (
-                    <div className="absolute inset-x-0 bottom-0 bg-base-content/70 text-base-100 text-center text-xs font-semibold py-1 backdrop-blur-sm">
-                        Deadline passed
-                    </div>
-                )}
-            </div>
+        <article className="group relative flex h-full flex-col border-[1.5px] border-base-content bg-base-100 transition-[transform,box-shadow] duration-150 hover:-translate-x-1 hover:-translate-y-1 hover:shadow-hard">
+            <Link to={`/contestDetails/${_id}`} className="relative block aspect-[4/3] overflow-hidden border-b-[1.5px] border-base-content bg-base-200" aria-label={`View ${contestName}`}>
+                {img
+                    ? <img src={img} alt="" loading="lazy" className={`h-full w-full object-cover ${ended ? 'grayscale' : ''}`} />
+                    : <div className="grid h-full w-full place-items-center font-display text-7xl text-base-content/20">{contestName?.[0]}</div>}
+                <span className="label-mono absolute left-0 top-0 bg-base-100 px-2.5 py-1.5 border-r-[1.5px] border-b-[1.5px] border-base-content capitalize">{tags || 'General'}</span>
+                {ended && <span className="label-mono absolute bottom-0 left-0 bg-base-content px-2.5 py-1.5 text-base-100">Closed</span>}
+            </Link>
 
-            {/* Body */}
             <div className="flex flex-1 flex-col p-5">
-                <h3 className="text-lg font-bold font-display text-base-content line-clamp-1">{contestName}</h3>
-                {description && (
-                    <p className="mt-1 text-sm font-medium text-base-content/65 line-clamp-2">{description}</p>
-                )}
+                <div className="flex items-start justify-between gap-3">
+                    <div>
+                        <p className="label-mono text-base-content/60">Prize pool</p>
+                        <p className="font-display text-5xl font-semibold leading-none text-primary">{money(prize)}</p>
+                    </div>
+                    <BookmarkButton contestId={_id} />
+                </div>
 
-                <dl className="mt-4 space-y-2 text-sm font-semibold text-base-content/80">
-                    <div className="flex items-center justify-between">
-                        <dt className="text-base-content/55 font-medium">Prize</dt>
-                        <dd className="text-primary">${prize}</dd>
-                    </div>
-                    <div className="flex items-center justify-between">
-                        <dt className="text-base-content/55 font-medium">Entry fee</dt>
-                        <dd>{isFree ? 'Free' : `$${entryFee}`}</dd>
-                    </div>
-                    <div className="flex items-center justify-between">
-                        <dt className="text-base-content/55 font-medium">Participants</dt>
-                        <dd>{participation ?? 0}</dd>
-                    </div>
-                    {deadlineLabel && (
-                        <div className="flex items-center justify-between">
-                            <dt className="text-base-content/55 font-medium">Deadline</dt>
-                            <dd>{deadlineLabel}</dd>
-                        </div>
-                    )}
+                <h3 className="mt-4 text-2xl font-semibold leading-tight line-clamp-2">
+                    <Link to={`/contestDetails/${_id}`} className="hover:underline underline-offset-4 decoration-2">{contestName}</Link>
+                </h3>
+                {description && <p className="mt-2 text-sm text-base-content/70 line-clamp-2">{description}</p>}
+
+                <dl className="label-mono mt-auto grid grid-cols-3 border-t border-base-content pt-3 mt-5">
+                    <div><dt className="text-base-content/50">Entry</dt><dd className="mt-1 text-[0.8rem] text-base-content">{isFree(contest) ? 'Free' : money(entryFee)}</dd></div>
+                    <div><dt className="text-base-content/50">Entries</dt><dd className="mt-1 text-[0.8rem] text-base-content">{participation ?? 0}</dd></div>
+                    <div title={formatDate(deadline)}><dt className="text-base-content/50">{ended ? 'Ended' : 'Left'}</dt><dd className="mt-1 text-[0.8rem] text-base-content">{ended ? formatDate(deadline, { month: 'short', day: 'numeric' }) : timeLeft(deadline) || '—'}</dd></div>
                 </dl>
-
-                <Link
-                    to={`/contestDetails/${_id}`}
-                    className="mt-5 inline-flex items-center justify-center rounded-btn bg-primary py-2.5 text-sm font-bold text-primary-content hover:bg-secondary transition-colors duration-200"
-                >
-                    See Details
-                </Link>
             </div>
         </article>
     );

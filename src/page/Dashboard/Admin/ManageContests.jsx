@@ -1,6 +1,3 @@
-import { MdDeleteForever } from "react-icons/md";
-import { IoMdCheckmark } from "react-icons/io";
-import { CiEdit } from "react-icons/ci";
 import { useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import Swal from "sweetalert2";
@@ -12,12 +9,11 @@ import { useState } from "react";
 import DashboardHelmet from "../../../components/DashboardHelmet";
 import Spinner from "../../../components/shared/Spinner";
 import ErrorState from "../../../components/shared/ErrorState";
+import DashHeader from "../../../components/shared/DashHeader";
+import StatusTag from "../../../components/shared/StatusTag";
 
-const STATUS_BADGE = {
-    Accepted: "bg-success/10 text-success",
-    Pending: "bg-warning/10 text-warning",
-    Rejected: "bg-error/10 text-error",
-};
+const STATUS_TONE = { Accepted: "solid", Pending: "warn", Rejected: "error" };
+const TABS = ["All", "Pending", "Accepted", "Rejected"];
 
 const ManageContests = () => {
     const [contests, isLoading, refetch, isError] = useContests();
@@ -25,6 +21,8 @@ const ManageContests = () => {
     const queryClient = useQueryClient();
     const [isOpen, setIsOpen] = useState(false);
     const [commentId, setCommentId] = useState();
+    const [tab, setTab] = useState("All");
+    const [search, setSearch] = useState("");
 
     // Approving/deleting a contest changes what the public accepted grids show
     // and what the "top contests" picks are, so refresh those caches too.
@@ -50,11 +48,11 @@ const ManageContests = () => {
     const handleDelete = (id) => {
         Swal.fire({
             title: "Are you sure?",
-            text: "You won't be able to revert this!",
+            text: "This permanently removes the contest and cannot be undone.",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonColor: "#3085d6",
-            cancelButtonColor: "#d33",
+            confirmButtonColor: "var(--accent-red)",
+            cancelButtonColor: "var(--ink)",
             confirmButtonText: "Yes, delete it!",
         }).then(async (result) => {
             if (!result.isConfirmed) return;
@@ -71,90 +69,124 @@ const ManageContests = () => {
         });
     };
 
+    const countOf = (t) => (t === "All" ? contests.length : contests.filter((c) => c?.status === t).length);
+    const q = search.trim().toLowerCase();
+    const visible = contests.filter((c) =>
+        (tab === "All" || c?.status === tab) &&
+        (!q || `${c?.contestName || ""} ${c?.creatorEmail || ""}`.toLowerCase().includes(q))
+    );
+
     return (
-        <div className="py-6">
+        <div>
             <DashboardHelmet title="Manage Contests" />
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h1 className="font-display text-2xl font-extrabold">Manage Contests</h1>
-                    <p className="text-sm text-base-content/60">Review submissions — approve the good ones, add notes, or remove spam.</p>
-                </div>
-                <span className="rounded-full bg-primary/10 px-4 py-1.5 text-sm font-bold text-primary">
-                    Total contests: {isLoading ? "…" : contests.length}
-                </span>
-            </div>
+            <DashHeader
+                eyebrow="Admin"
+                title="Manage contests"
+                subtitle="Review submissions: approve the good ones, add notes, or remove spam."
+                aside={`${isLoading ? "…" : contests.length} contests`}
+            />
 
             {isLoading ? (
                 <Spinner fullScreen={false} />
             ) : isError ? (
                 <ErrorState />
             ) : contests.length === 0 ? (
-                <p className="py-14 text-center font-medium text-base-content/60">
+                <p className="border-[1.5px] border-dashed border-base-content/50 p-10 font-medium text-base-content/70">
                     No contests yet. Creators&rsquo; submissions will appear here for review.
                 </p>
             ) : (
-                <div className="overflow-hidden rounded-card bg-base-100 ring-1 ring-base-300 shadow-soft">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-sm">
-                            <thead>
-                                <tr className="bg-base-200 text-left text-xs uppercase tracking-wide text-base-content/60">
-                                    <th className="px-5 py-3.5 font-semibold md:px-6">#</th>
-                                    <th className="px-5 py-3.5 font-semibold md:px-6">Title</th>
-                                    <th className="px-5 py-3.5 font-semibold md:px-6">Creator Email</th>
-                                    <th className="px-5 py-3.5 font-semibold md:px-6">Status</th>
-                                    <th className="px-5 py-3.5 text-right font-semibold md:px-6">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {contests.map((contest, idx) => (
-                                    <tr key={contest?._id} className="border-t border-base-300 transition-colors hover:bg-base-200/60">
-                                        <td className="px-5 py-3 text-base-content/50 md:px-6">{idx + 1}</td>
-                                        <td className="px-5 py-3 font-semibold md:px-6">{contest?.contestName || "Not found"}</td>
-                                        <td className="px-5 py-3 text-base-content/70 md:px-6">{contest?.creatorEmail}</td>
-                                        <td className="px-5 py-3 md:px-6">
-                                            <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${STATUS_BADGE[contest?.status] || "bg-base-300 text-base-content/70"}`}>
-                                                {contest?.status}
-                                            </span>
-                                        </td>
-                                        <td className="px-5 py-3 md:px-6">
-                                            <div className="flex items-center justify-end gap-2">
-                                                <button
-                                                    disabled={contest?.status === "Accepted"}
-                                                    onClick={() => handleConfirm(contest._id)}
-                                                    title="Approve contest"
-                                                    aria-label={`Approve ${contest?.contestName || "contest"}`}
-                                                    className="btn btn-success btn-xs disabled:cursor-not-allowed disabled:opacity-40"
-                                                >
-                                                    <IoMdCheckmark size={18} />
-                                                </button>
-                                                <button
-                                                    onClick={() => handleDelete(contest._id)}
-                                                    title="Delete contest"
-                                                    aria-label={`Delete ${contest?.contestName || "contest"}`}
-                                                    className="btn btn-error btn-xs"
-                                                >
-                                                    <MdDeleteForever size={18} />
-                                                </button>
-                                                <button
-                                                    disabled={contest?.comment}
-                                                    onClick={() => {
-                                                        setCommentId(contest?._id);
-                                                        setIsOpen(true);
-                                                    }}
-                                                    title="Add comment"
-                                                    aria-label={`Add comment to ${contest?.contestName || "contest"}`}
-                                                    className="btn btn-secondary btn-xs disabled:cursor-not-allowed disabled:opacity-40"
-                                                >
-                                                    <CiEdit size={18} />
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                <>
+                    <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+                        <div role="group" aria-label="Filter by status" className="flex flex-wrap gap-2">
+                            {TABS.map((t) => (
+                                <button
+                                    key={t}
+                                    type="button"
+                                    aria-pressed={tab === t}
+                                    onClick={() => setTab(t)}
+                                    className={`label-mono border-[1.5px] border-base-content px-3 py-2 ${tab === t ? "bg-base-content text-base-100" : "hover:bg-base-200"}`}
+                                >
+                                    {t} <span className={tab === t ? "text-primary" : "text-base-content/60"}>{countOf(t)}</span>
+                                </button>
+                            ))}
+                        </div>
+                        <div className="w-full sm:max-w-xs">
+                            <label htmlFor="contest-search" className="label-mono mb-1.5 block text-base-content/70">Search</label>
+                            <input
+                                id="contest-search"
+                                type="search"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder="Title or creator email"
+                                className="input w-full"
+                            />
+                        </div>
                     </div>
-                </div>
+
+                    {visible.length === 0 ? (
+                        <p className="border-[1.5px] border-dashed border-base-content/50 p-10 font-medium text-base-content/70">
+                            Nothing matches.{" "}
+                            <button type="button" className="text-primary underline" onClick={() => { setTab("All"); setSearch(""); }}>
+                                Clear filters
+                            </button>
+                        </p>
+                    ) : (
+                        <div className="overflow-x-auto border-[1.5px] border-base-content">
+                            <table className="table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Title</th>
+                                        <th>Creator</th>
+                                        <th>Status</th>
+                                        <th className="text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {visible.map((contest, idx) => (
+                                        <tr key={contest?._id} className="hover:bg-base-200/60">
+                                            <td className="label-mono text-base-content/60">{idx + 1}</td>
+                                            <td className="font-semibold">{contest?.contestName || "Not found"}</td>
+                                            <td className="text-base-content/70">{contest?.creatorEmail}</td>
+                                            <td><StatusTag tone={STATUS_TONE[contest?.status] || "muted"}>{contest?.status}</StatusTag></td>
+                                            <td>
+                                                <div className="flex items-center justify-end gap-2">
+                                                    <button
+                                                        disabled={contest?.status === "Accepted"}
+                                                        onClick={() => handleConfirm(contest._id)}
+                                                        aria-label={`Approve ${contest?.contestName || "contest"}`}
+                                                        className="btn btn-primary btn-xs disabled:cursor-not-allowed disabled:opacity-40"
+                                                    >
+                                                        Approve
+                                                    </button>
+                                                    <button
+                                                        disabled={!!contest?.comment}
+                                                        onClick={() => {
+                                                            setCommentId(contest?._id);
+                                                            setIsOpen(true);
+                                                        }}
+                                                        title={contest?.comment ? "A note was already added" : "Add a note"}
+                                                        aria-label={`Add note to ${contest?.contestName || "contest"}`}
+                                                        className="btn btn-outline btn-xs disabled:cursor-not-allowed disabled:opacity-40"
+                                                    >
+                                                        Note
+                                                    </button>
+                                                    <button
+                                                        onClick={() => handleDelete(contest._id)}
+                                                        aria-label={`Delete ${contest?.contestName || "contest"}`}
+                                                        className="btn btn-outline btn-xs border-error text-error hover:!border-error hover:!bg-error hover:!text-error-content"
+                                                    >
+                                                        Delete
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                </>
             )}
             <CommentModal setModalOpen={setIsOpen} isOpen={isOpen} id={commentId} />
         </div>

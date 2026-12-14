@@ -1,25 +1,24 @@
 import { useQuery } from "@tanstack/react-query";
 import useAuth from "../../../hooks/useAuth";
 import { Link } from "react-router-dom";
-import { MdDeleteForever } from "react-icons/md";
-import { CiEdit } from "react-icons/ci";
+import { useState } from "react";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import DashboardHelmet from "../../../components/DashboardHelmet";
 import Spinner from "../../../components/shared/Spinner";
 import ErrorState from "../../../components/shared/ErrorState";
+import DashHeader from "../../../components/shared/DashHeader";
+import StatusTag from "../../../components/shared/StatusTag";
 import { queryKeys } from "../../../utils/queryKeys";
 
-const STATUS_BADGE = {
-    Accepted: "bg-success/10 text-success",
-    Pending: "bg-warning/10 text-warning",
-    Rejected: "bg-error/10 text-error",
-};
+const STATUS_TONE = { Accepted: "solid", Pending: "warn", Rejected: "error" };
+const TABS = ["All", "Pending", "Accepted", "Rejected"];
 
 const MyCreatorContest = () => {
     const axiosSecure = useAxiosSecure();
     const { user } = useAuth();
+    const [tab, setTab] = useState("All");
     const { data: myContests = [], isLoading, isError, refetch } = useQuery({
         queryKey: queryKeys.myCreated(user?.email),
         enabled: !!user?.email,
@@ -35,8 +34,8 @@ const MyCreatorContest = () => {
             text: "You won't be able to revert this!",
             icon: "warning",
             showCancelButton: true,
-            confirmButtonColor: "#3085d6",
-            cancelButtonColor: "#d33",
+            confirmButtonColor: "var(--accent-red)",
+            cancelButtonColor: "var(--ink)",
             confirmButtonText: "Yes, delete it!",
         }).then(async (result) => {
             if (!result.isConfirmed) return;
@@ -52,83 +51,97 @@ const MyCreatorContest = () => {
         });
     };
 
+    const countOf = (t) => (t === "All" ? myContests.length : myContests.filter((c) => c?.status === t).length);
+    const visible = myContests.filter((c) => tab === "All" || c?.status === tab);
+
     return (
-        <div className="py-6">
+        <div>
             <DashboardHelmet title="My Contests" />
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h1 className="font-display text-2xl font-extrabold">My Contests</h1>
-                    <p className="text-sm text-base-content/60">Manage the contests you&rsquo;ve created and check their submissions.</p>
-                </div>
-                <span className="rounded-full bg-primary/10 px-4 py-1.5 text-sm font-bold text-primary">
-                    Total: {isLoading ? "…" : myContests.length}
-                </span>
-            </div>
+            <DashHeader
+                eyebrow="Creator"
+                title="My contests"
+                subtitle="Manage the contests you've created and check their submissions."
+                aside={`${isLoading ? "…" : myContests.length} total`}
+            />
 
             {isLoading ? (
                 <Spinner fullScreen={false} />
             ) : isError ? (
                 <ErrorState />
             ) : myContests.length === 0 ? (
-                <p className="py-14 text-center font-medium text-base-content/60">
-                    You have not created any contest yet.
-                </p>
-            ) : (
-                <div className="overflow-hidden rounded-card bg-base-100 ring-1 ring-base-300 shadow-soft">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-sm">
-                            <thead>
-                                <tr className="bg-base-200 text-left text-xs uppercase tracking-wide text-base-content/60">
-                                    <th className="px-5 py-3.5 font-semibold md:px-6">Title</th>
-                                    <th className="px-5 py-3.5 font-semibold md:px-6">Status</th>
-                                    <th className="px-5 py-3.5 font-semibold md:px-6">Submissions</th>
-                                    <th className="px-5 py-3.5 text-right font-semibold md:px-6">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {myContests.map((contest) => (
-                                    <tr key={contest?._id} className="border-t border-base-300 transition-colors hover:bg-base-200/60">
-                                        <td className="px-5 py-3 font-semibold md:px-6">{contest?.contestName || "Not found"}</td>
-                                        <td className="px-5 py-3 md:px-6">
-                                            <span className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${STATUS_BADGE[contest?.status] || "bg-base-300 text-base-content/70"}`}>
-                                                {contest?.status}
-                                            </span>
-                                        </td>
-                                        <td className="px-5 py-3 md:px-6">
-                                            <Link
-                                                to="/dashboard/contestSubmitted"
-                                                className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary transition-colors hover:bg-secondary/10 hover:text-secondary"
-                                            >
-                                                View
-                                            </Link>
-                                        </td>
-                                        <td className="px-5 py-3 md:px-6">
-                                            <div className="flex items-center justify-end gap-2">
-                                                <button
-                                                    disabled={contest?.status === "Accepted"}
-                                                    onClick={() => handleDelete(contest._id)}
-                                                    title="Delete contest"
-                                                    aria-label={`Delete ${contest?.contestName || "contest"}`}
-                                                    className="btn btn-error btn-xs disabled:cursor-not-allowed disabled:opacity-40"
-                                                >
-                                                    <MdDeleteForever size={18} />
-                                                </button>
-                                                <Link
-                                                    to={`/dashboard/editContest/${contest?._id}`}
-                                                    title="Edit contest"
-                                                    aria-label={`Edit ${contest?.contestName || "contest"}`}
-                                                    className="btn btn-secondary btn-xs"
-                                                >
-                                                    <CiEdit size={18} />
-                                                </Link>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
+                <div className="border-[1.5px] border-dashed border-base-content/50 p-10">
+                    <p className="font-display text-2xl font-semibold">You have not created a contest yet.</p>
+                    <p className="mt-2 text-base-content/70">New contests go live once an admin approves them.</p>
+                    <Link to="/dashboard/addContest" className="btn btn-primary mt-5">Add your first contest</Link>
                 </div>
+            ) : (
+                <>
+                    <div role="group" aria-label="Filter by status" className="mb-5 flex flex-wrap gap-2">
+                        {TABS.map((t) => (
+                            <button
+                                key={t}
+                                type="button"
+                                aria-pressed={tab === t}
+                                onClick={() => setTab(t)}
+                                className={`label-mono border-[1.5px] border-base-content px-3 py-2 ${tab === t ? "bg-base-content text-base-100" : "hover:bg-base-200"}`}
+                            >
+                                {t} <span className={tab === t ? "text-primary" : "text-base-content/60"}>{countOf(t)}</span>
+                            </button>
+                        ))}
+                    </div>
+
+                    {visible.length === 0 ? (
+                        <p className="border-[1.5px] border-dashed border-base-content/50 p-10 font-medium text-base-content/70">
+                            No {tab.toLowerCase()} contests.
+                        </p>
+                    ) : (
+                        <div className="overflow-x-auto border-[1.5px] border-base-content">
+                            <table className="table">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Status</th>
+                                        <th>Submissions</th>
+                                        <th className="text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {visible.map((contest) => (
+                                        <tr key={contest?._id} className="hover:bg-base-200/60">
+                                            <td className="font-semibold">{contest?.contestName || "Not found"}</td>
+                                            <td><StatusTag tone={STATUS_TONE[contest?.status] || "muted"}>{contest?.status}</StatusTag></td>
+                                            <td>
+                                                <Link to="/dashboard/contestSubmitted" className="label-mono text-primary underline underline-offset-4 hover:text-base-content">
+                                                    View
+                                                </Link>
+                                            </td>
+                                            <td>
+                                                <div className="flex items-center justify-end gap-2">
+                                                    <Link
+                                                        to={`/dashboard/editContest/${contest?._id}`}
+                                                        aria-label={`Edit ${contest?.contestName || "contest"}`}
+                                                        className="btn btn-outline btn-xs"
+                                                    >
+                                                        Edit
+                                                    </Link>
+                                                    <button
+                                                        disabled={contest?.status === "Accepted"}
+                                                        onClick={() => handleDelete(contest._id)}
+                                                        title={contest?.status === "Accepted" ? "Live contests cannot be deleted" : "Delete contest"}
+                                                        aria-label={`Delete ${contest?.contestName || "contest"}`}
+                                                        className="btn btn-outline btn-xs border-error text-error hover:!border-error hover:!bg-error hover:!text-error-content disabled:cursor-not-allowed disabled:opacity-40"
+                                                    >
+                                                        Delete
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+                </>
             )}
         </div>
     );

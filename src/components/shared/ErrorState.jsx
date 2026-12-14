@@ -1,10 +1,11 @@
 /* eslint-disable react/prop-types */
 
-// Fallback shown when a React Query list fails to load.
+// Shown when a list fails to load. Stays quiet but unmistakable.
 const ErrorState = ({ message = "Something went wrong. Please refresh and try again." }) => {
     return (
-        <div className="flex items-center justify-center py-12 px-4 text-center" role="alert">
-            <p className="font-medium text-red-500">{message}</p>
+        <div className="my-8 border-[1.5px] border-error border-l-4 px-5 py-4" role="alert">
+            <p className="label-mono text-error">Error</p>
+            <p className="mt-1 font-medium">{message}</p>
         </div>
     );
 };

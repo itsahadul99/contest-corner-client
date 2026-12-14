@@ -38,31 +38,27 @@ const Home = () => {
     return (
         <>
             <HelmetTitle title="Home" />
-            <Banner handleSearch={handleSearch} />
+            <Banner handleSearch={handleSearch} onTag={setValue} />
 
             {value && (
                 <Container>
-                    <div className="flex flex-wrap items-center justify-between gap-2 px-2 pt-10 pb-4">
-                        <h2 className="text-xl md:text-2xl font-bold">
-                            Search results for <span className="text-primary">“{value}”</span>
-                        </h2>
-                        <button
-                            onClick={() => setValue('')}
-                            className="btn btn-sm btn-outline border-primary text-primary hover:bg-primary hover:text-white"
-                        >
-                            Clear search
-                        </button>
+                    <div className="mt-6 flex flex-wrap items-end justify-between gap-3 border-b-[1.5px] border-base-content pb-4">
+                        <div>
+                            <p className="label-mono text-primary">Search results</p>
+                            <h2 className="mt-1 text-4xl font-semibold md:text-5xl">“{value}”</h2>
+                        </div>
+                        <button onClick={() => setValue('')} className="btn btn-outline btn-sm">Clear search</button>
                     </div>
                     {searching ? (
                         <Spinner fullScreen={false} />
                     ) : searchError ? (
                         <ErrorState message="Could not search contests right now. Please try again." />
                     ) : searchData.length > 0 ? (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-8 items-center justify-items-center pb-10">
+                        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
                             {searchData.map(contest => <ContestCard key={contest._id} contest={contest} />)}
                         </div>
                     ) : (
-                        <p className="text-center py-10 font-medium text-gray-500">
+                        <p className="py-12 text-base-content/70">
                             No contests match “{value}”. Try gaming, book, movie, marketing or business.
                         </p>
                     )}

@@ -7,6 +7,10 @@ import TaskSubmitModal from "../../../components/TaskSubmitModal";
 import DashboardHelmet from "../../../components/DashboardHelmet";
 import Spinner from "../../../components/shared/Spinner";
 import ErrorState from "../../../components/shared/ErrorState";
+import DashHeader from "../../../components/shared/DashHeader";
+import StatusTag from "../../../components/shared/StatusTag";
+import { Link } from "react-router-dom";
+import { money } from "../../../utils/contest";
 
 const MyParticipantContest = () => {
     const { user } = useAuth();
@@ -32,14 +36,13 @@ const MyParticipantContest = () => {
     // winner-declaration flow changed.
     const outcome = (entry) => {
         const contest = entry?.contest;
-        if (!contest) return { label: "Contest removed", tone: "text-base-content/50" };
+        if (!contest) return { label: "Contest removed", tone: "muted" };
         if (contest.contestResult === "Declared Winner") {
-            const won = contest.winnerEmail === user?.email;
-            return won
-                ? { label: "You Win 🏆", tone: "font-bold text-success" }
-                : { label: "Loss", tone: "font-bold text-error" };
+            return contest.winnerEmail === user?.email
+                ? { label: "You won", tone: "solid" }
+                : { label: "Not selected", tone: "error" };
         }
-        return { label: "Not declared yet", tone: "font-bold text-warning" };
+        return { label: "Awaiting result", tone: "warn" };
     };
 
     const canSubmit = (entry) => {
@@ -48,58 +51,56 @@ const MyParticipantContest = () => {
     };
 
     return (
-        <div className="py-6">
+        <div>
             <DashboardHelmet title="My Participant Contest" />
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h1 className="font-display text-2xl font-extrabold">Participated Contests</h1>
-                    <p className="text-sm text-base-content/60">Every contest you&rsquo;ve joined — submit tasks and track your results.</p>
-                </div>
-                <span className="rounded-full bg-primary/10 px-4 py-1.5 text-sm font-bold text-primary">
-                    Total: {isLoading ? "…" : data.length}
-                </span>
-            </div>
+            <DashHeader
+                eyebrow="Contestant"
+                title="Participated contests"
+                subtitle="Every contest you've joined. Submit tasks and track your results."
+                aside={`${isLoading ? "…" : data.length} entries`}
+            />
 
             {isLoading ? (
                 <Spinner fullScreen={false} />
             ) : isError ? (
                 <ErrorState />
             ) : data.length === 0 ? (
-                <p className="py-14 text-center font-medium text-base-content/60">
-                    You have not joined any contest yet — head to <span className="text-primary">All Contests</span> to enter your first one!
-                </p>
+                <div className="border-[1.5px] border-dashed border-base-content/50 p-10">
+                    <p className="font-display text-2xl font-semibold">You haven&rsquo;t joined a contest yet.</p>
+                    <p className="mt-2 text-base-content/70">Find one that suits you and enter your first.</p>
+                    <Link to="/allContest" className="btn btn-primary mt-5">Browse contests</Link>
+                </div>
             ) : (
-                <div className="overflow-hidden rounded-card bg-base-100 ring-1 ring-base-300 shadow-soft">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-sm">
+                <>
+                    {/* Table on tablet and up */}
+                    <div className="hidden overflow-x-auto border-[1.5px] border-base-content md:block">
+                        <table className="table">
                             <thead>
-                                <tr className="bg-base-200 text-left text-xs uppercase tracking-wide text-base-content/60">
-                                    <th className="px-5 py-3.5 font-semibold md:px-6">Title</th>
-                                    <th className="px-5 py-3.5 font-semibold md:px-6">Transaction ID</th>
-                                    <th className="px-5 py-3.5 font-semibold md:px-6">Prize</th>
-                                    <th className="px-5 py-3.5 font-semibold md:px-6">Status</th>
-                                    <th className="px-5 py-3.5 font-semibold md:px-6">Result</th>
-                                    <th className="px-5 py-3.5 text-right font-semibold md:px-6">Action</th>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Transaction</th>
+                                    <th>Prize</th>
+                                    <th>Result</th>
+                                    <th className="text-right">Action</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {data.map((entry) => {
                                     const result = outcome(entry);
                                     return (
-                                        <tr key={entry?._id} className="border-t border-base-300 transition-colors hover:bg-base-200/60">
-                                            <td className="px-5 py-3 font-semibold md:px-6">{entry?.contestName || "Not found"}</td>
-                                            <td className="px-5 py-3 font-mono text-xs text-base-content/60 md:px-6">{entry?.transactionId}</td>
-                                            <td className="px-5 py-3 font-bold text-primary md:px-6">{entry?.prize}</td>
-                                            <td className="px-5 py-3 text-base-content/70 md:px-6">{entry?.status}</td>
-                                            <td className={`px-5 py-3 md:px-6 ${result.tone}`}>{result.label}</td>
-                                            <td className="px-5 py-3 text-right md:px-6">
+                                        <tr key={entry?._id} className="hover:bg-base-200/60">
+                                            <td className="font-semibold">{entry?.contestName || "Not found"}</td>
+                                            <td className="label-mono text-base-content/60">{entry?.transactionId}</td>
+                                            <td className="font-bold text-primary">{money(entry?.prize)}</td>
+                                            <td><StatusTag tone={result.tone}>{result.label}</StatusTag></td>
+                                            <td className="text-right">
                                                 <button
                                                     disabled={!canSubmit(entry)}
                                                     onClick={() => openModal(entry)}
-                                                    className="btn btn-primary btn-sm disabled:cursor-not-allowed disabled:bg-base-300 disabled:text-base-content/40"
+                                                    className="btn btn-primary btn-sm disabled:cursor-not-allowed disabled:opacity-40"
                                                     title={canSubmit(entry) ? "Submit your task" : "Submissions closed"}
                                                 >
-                                                    Submit Task
+                                                    Submit task
                                                 </button>
                                             </td>
                                         </tr>
@@ -108,7 +109,32 @@ const MyParticipantContest = () => {
                             </tbody>
                         </table>
                     </div>
-                </div>
+
+                    {/* Stacked rows on mobile */}
+                    <ul className="border-t-[1.5px] border-base-content md:hidden">
+                        {data.map((entry) => {
+                            const result = outcome(entry);
+                            return (
+                                <li key={entry?._id} className="space-y-3 border-b border-base-content/40 py-4">
+                                    <div className="flex items-start justify-between gap-3">
+                                        <h2 className="text-xl font-semibold">{entry?.contestName || "Not found"}</h2>
+                                        <StatusTag tone={result.tone}>{result.label}</StatusTag>
+                                    </div>
+                                    <p className="label-mono break-all text-base-content/60">
+                                        Prize <span className="text-primary">{money(entry?.prize)}</span> / {entry?.transactionId}
+                                    </p>
+                                    <button
+                                        disabled={!canSubmit(entry)}
+                                        onClick={() => openModal(entry)}
+                                        className="btn btn-primary btn-sm disabled:cursor-not-allowed disabled:opacity-40"
+                                    >
+                                        {canSubmit(entry) ? "Submit task" : "Submissions closed"}
+                                    </button>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </>
             )}
             {isOpen && <TaskSubmitModal isOpen={isOpen} setModalOpen={setIsOpen} contest={selectedContest} />}
         </div>

@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import Container from "../../components/shared/Container";
 import SectionTitle from "../../components/shared/SectionTitle";
 import Spinner from "../../components/shared/Spinner";
@@ -6,86 +7,42 @@ import ErrorState from "../../components/shared/ErrorState";
 import useAxiosCommon from "../../hooks/useAxiosCommon";
 import { queryKeys } from "../../utils/queryKeys";
 
-// Import Swiper styles
-import "swiper/css";
-import "swiper/css/pagination";
-
-// Import required modules
-import { Autoplay } from "swiper/modules";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Link } from "react-router-dom";
-
 const BestContestCreator = () => {
     const axiosCommon = useAxiosCommon();
-    const { data: topCreators = [], isLoading, isError } = useQuery({
+    const { data: creators = [], isLoading, isError } = useQuery({
         queryKey: queryKeys.topCreators(),
-        queryFn: async () => {
-            const { data } = await axiosCommon.get("/topCreators");
-            return data;
-        },
+        queryFn: async () => (await axiosCommon.get("/topCreators")).data,
     });
+    const max = Math.max(1, ...creators.map(c => Number(c.participation) || 0));
 
     return (
-        <section className="bg-base-100 py-16 md:py-20">
-            <SectionTitle title="Best Contest Creators" subTitle={`Top #${topCreators.length} creators`} />
-            <Container>
-                {isLoading ? (
-                    <Spinner fullScreen={false} />
-                ) : isError ? (
-                    <ErrorState />
-                ) : topCreators.length === 0 ? (
-                    <p className="py-16 text-center font-medium text-base-content/60">
-                        No creators with participants yet — the leaderboard fills up as contests run.
-                    </p>
-                ) : (
-                    <Swiper
-                        slidesPerView={1}
-                        spaceBetween={30}
-                        breakpoints={{
-                            640: { slidesPerView: 2, spaceBetween: 20 },
-                            1024: { slidesPerView: 3, spaceBetween: 30 },
-                        }}
-                        modules={[Autoplay]}
-                        loop={topCreators.length > 3}
-                        autoplay={{ delay: 3000, disableOnInteraction: false }}
-                        className="py-2"
-                    >
-                        {topCreators.map((creator) => (
-                            <SwiperSlide key={creator._id} className="pb-2">
-                                <div className="group relative overflow-hidden rounded-card bg-base-100 shadow-soft ring-1 ring-base-300 transition-shadow duration-300 hover:shadow-soft-lg">
-                                    <div
-                                        style={creator?.creatorImg ? { backgroundImage: `url(${creator?.creatorImg})` } : undefined}
-                                        className={`h-[230px] w-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110 ${
-                                            creator?.creatorImg ? "" : "bg-gradient-to-br from-primary/30 to-secondary/30"
-                                        }`}
-                                        role="img"
-                                        aria-label={`${creator?.creatorName || "Creator"} avatar`}
-                                    >
-                                        <div aria-hidden="true" className="absolute inset-0 bg-black/30 opacity-70 transition-opacity duration-300 group-hover:opacity-40" />
-                                    </div>
-
-                                    <div className="space-y-1 p-6 pb-8 text-center">
-                                        <h2 className="font-display text-xl font-bold transition-colors duration-300 group-hover:text-primary">
-                                            {creator?.creatorName}
-                                        </h2>
-                                        <p className="text-sm text-base-content/60">
-                                            Participants: <span className="font-bold text-primary">{creator?.participation}</span>
-                                        </p>
-                                    </div>
-
-                                    <Link
-                                        to="/allContest"
-                                        className="absolute inset-x-0 bottom-0 block translate-y-full bg-primary py-3 text-center text-sm font-semibold text-primary-content transition-transform duration-300 group-hover:translate-y-0"
-                                    >
-                                        Join Their Contests Now
-                                    </Link>
-                                </div>
-                            </SwiperSlide>
-                        ))}
-                    </Swiper>
-                )}
-            </Container>
-        </section>
+        <Container>
+            <SectionTitle index={3} subTitle="Top creators" title="The people running the best rooms." />
+            {isLoading ? (
+                <Spinner fullScreen={false} />
+            ) : isError ? (
+                <ErrorState />
+            ) : creators.length === 0 ? (
+                <p className="border-[1.5px] border-base-content p-10 text-center text-base-content/60">Rankings appear once contests collect entries.</p>
+            ) : (
+                <ol className="border-t-[1.5px] border-base-content">
+                    {creators.slice(0, 6).map((c, i) => (
+                        <li key={c._id} className="grid grid-cols-[3rem_3.5rem_1fr] items-center gap-x-4 gap-y-2 border-b border-base-content py-4 md:grid-cols-[4.5rem_4rem_1fr_minmax(8rem,18rem)_auto] md:gap-x-6">
+                            <span className="font-display text-4xl font-semibold text-primary md:text-5xl">{String(i + 1).padStart(2, '0')}</span>
+                            <span className="h-14 w-14 overflow-hidden border-[1.5px] border-base-content bg-base-200 md:h-16 md:w-16">
+                                {c.creatorImg && <img src={c.creatorImg} alt="" className="h-full w-full object-cover" />}
+                            </span>
+                            <span className="font-display text-xl font-semibold md:text-3xl">{c.creatorName}</span>
+                            <span className="col-span-3 h-2 bg-base-300 md:col-span-1 md:col-start-4" aria-hidden="true">
+                                <span className="block h-full bg-base-content" style={{ width: `${Math.max(6, ((Number(c.participation) || 0) / max) * 100)}%` }} />
+                            </span>
+                            <span className="label-mono col-span-3 text-base-content/70 md:col-span-1">{c.participation} entries</span>
+                        </li>
+                    ))}
+                </ol>
+            )}
+            <div className="mt-6"><Link to="/allContest" className="label-mono underline underline-offset-4 hover:text-primary">Browse their contests →</Link></div>
+        </Container>
     );
 };
 

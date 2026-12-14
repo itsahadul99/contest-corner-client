@@ -5,6 +5,7 @@ import useAuth from '../../hooks/useAuth'
 import toast from 'react-hot-toast'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
+import HelmetTitle from '../../components/HelmetTitle'
 
 const Login = () => {
     const {
@@ -13,6 +14,7 @@ const Login = () => {
         // eslint-disable-next-line no-unused-vars
         watch,
         reset,
+        formState: { errors },
     } = useForm()
     const { signInWithGoogle, signIn } = useAuth()
     const navigate = useNavigate()
@@ -47,86 +49,79 @@ const Login = () => {
             })
     }
 
-    const inputClasses = 'w-full px-4 py-2.5 rounded-btn bg-base-200 text-base-content border border-base-300 focus:outline-none focus:ring-2 focus:ring-secondary placeholder:text-base-content/40'
-
     return (
-        <div className="relative min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-12 overflow-hidden">
-            {/* Soft theme-aware backdrop */}
-            <div aria-hidden="true" className="absolute inset-0">
-                <div className="absolute -top-20 -left-20 h-72 w-72 rounded-full bg-primary/15 blur-3xl" />
-                <div className="absolute bottom-[-6rem] right-[-6rem] h-80 w-80 rounded-full bg-secondary/15 blur-3xl" />
-            </div>
+        <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-7xl lg:grid-cols-2">
+            <HelmetTitle title="Log in" />
+            <div className="flex flex-col justify-center px-4 py-12 sm:px-10 lg:px-16">
+                <div className="w-full max-w-md">
+                    <Link to="/" className="label-mono border-b-[1.5px] border-base-content pb-1">Contest Corner</Link>
+                    <h1 className="mt-8 text-5xl font-semibold md:text-6xl">Welcome back.</h1>
+                    <p className="mt-3 text-base-content/70">Sign in to enter contests, track entries and see your rank.</p>
 
-            <div className="relative w-full max-w-md rounded-2xl bg-base-100 p-6 sm:p-10 shadow-soft-lg ring-1 ring-base-300">
-                <div className="mb-8 text-center">
-                    <Link to="/" className="inline-block text-2xl md:text-3xl font-black text-primary font-display tracking-tight">Contest <span className="text-secondary">Corner</span></Link>
-                    <h1 className="my-3 text-3xl md:text-4xl font-bold font-display text-base-content">Welcome back</h1>
-                    <p className="text-sm text-base-content/55">Sign in to access your account</p>
-                </div>
-
-                <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
-                    <div className="space-y-4">
+                    <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-8 space-y-5">
                         <div>
-                            <label htmlFor='email' className='block mb-2 text-sm font-semibold text-base-content'>
-                                Email address
-                            </label>
+                            <label htmlFor="email" className="label-mono mb-1.5 block">Email address</label>
                             <input
-                                type='email'
-                                {...register('email', { required: true })}
-                                id='email'
-                                required
-                                autoComplete='email'
-                                placeholder='you@example.com'
-                                className={inputClasses}
+                                type="email"
+                                {...register('email', { required: 'Enter your email address.' })}
+                                id="email"
+                                autoComplete="email"
+                                placeholder="you@example.com"
+                                aria-invalid={errors.email ? 'true' : 'false'}
+                                aria-describedby={errors.email ? 'email-err' : undefined}
+                                className="input w-full"
                             />
+                            {errors.email && <p id="email-err" role="alert" className="mt-1 text-sm font-medium text-error">{errors.email.message}</p>}
                         </div>
                         <div>
-                            <label htmlFor='password' className='block mb-2 text-sm font-semibold text-base-content'>
-                                Password
-                            </label>
+                            <label htmlFor="password" className="label-mono mb-1.5 block">Password</label>
                             <input
-                                type='password'
-                                name='password'
-                                autoComplete='current-password'
-                                {...register('password', { required: true })}
-                                required
-                                placeholder='••••••••'
-                                className={inputClasses}
+                                type="password"
+                                autoComplete="current-password"
+                                {...register('password', { required: 'Enter your password.' })}
+                                id="password"
+                                placeholder="••••••••"
+                                aria-invalid={errors.password ? 'true' : 'false'}
+                                aria-describedby={errors.password ? 'password-err' : undefined}
+                                className="input w-full"
                             />
+                            {errors.password && <p id="password-err" role="alert" className="mt-1 text-sm font-medium text-error">{errors.password.message}</p>}
                         </div>
+                        <button disabled={loading} type="submit" className="btn btn-primary w-full">
+                            {loading ? <TbFidgetSpinner className="animate-spin" aria-label="Signing in" /> : 'Continue'}
+                        </button>
+                    </form>
+
+                    <div className="my-6 flex items-center gap-3">
+                        <span className="h-px flex-1 bg-base-content" />
+                        <p className="label-mono text-base-content/60">or</p>
+                        <span className="h-px flex-1 bg-base-content" />
                     </div>
 
-                    <button
-                        disabled={loading}
-                        type='submit'
-                        className='w-full rounded-btn bg-primary py-3 font-bold text-primary-content flex items-center justify-center gap-2 hover:bg-secondary transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60'
-                    >
-                        {loading ? <TbFidgetSpinner className='animate-spin' /> : 'Continue'}
+                    <button type="button" disabled={loading} onClick={handleGoogleSignIn} className="btn btn-outline w-full gap-3">
+                        <FcGoogle size={20} />
+                        Continue with Google
                     </button>
-                </form>
 
-                <div className='flex items-center gap-3 my-6'>
-                    <span className='flex-1 h-px bg-base-300'></span>
-                    <p className='text-xs font-semibold text-base-content/50 uppercase tracking-wider'>or continue with</p>
-                    <span className='flex-1 h-px bg-base-300'></span>
+                    <p className="mt-6 text-sm text-base-content/70">
+                        Don&apos;t have an account?{' '}
+                        <Link to="/signUp" className="font-bold text-primary underline underline-offset-4 hover:text-base-content">Sign up</Link>
+                    </p>
                 </div>
-
-                <button
-                    disabled={loading}
-                    onClick={handleGoogleSignIn}
-                    className='disabled:cursor-not-allowed disabled:opacity-60 w-full flex items-center justify-center gap-3 rounded-btn border border-base-300 bg-base-100 py-2.5 font-semibold text-base-content hover:bg-base-200 transition-colors duration-200'
-                >
-                    <FcGoogle size={22} />
-                    <span>Continue with Google</span>
-                </button>
-
-                <p className='mt-6 text-center text-sm text-base-content/60'>
-                    Don&apos;t have an account?{' '}
-                    <Link to='/signUp' className='font-bold text-primary hover:text-secondary hover:underline'>
-                        Sign up
-                    </Link>
-                </p>
             </div>
+
+            <aside className="hidden flex-col justify-between border-l-[1.5px] border-base-content bg-base-200 p-12 lg:flex" aria-label="About Contest Corner">
+                <p className="label-mono text-primary">Issue No. 01</p>
+                <blockquote>
+                    <p className="font-display text-5xl font-semibold leading-[1.05]">&ldquo;The best work gets made when there&apos;s a deadline, a prize and a reader.&rdquo;</p>
+                    <footer className="label-mono mt-5 text-base-content/70">&mdash; The Contest Corner credo</footer>
+                </blockquote>
+                <dl className="grid grid-cols-3 border-t-[1.5px] border-base-content pt-5">
+                    {[['5', 'Categories'], ['24/7', 'Open entries'], ['100%', 'Real prizes']].map(([n, l]) => (
+                        <div key={l}><dd className="font-display text-4xl font-semibold">{n}</dd><dt className="label-mono mt-1 text-base-content/60">{l}</dt></div>
+                    ))}
+                </dl>
+            </aside>
         </div>
     )
 }

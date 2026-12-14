@@ -23,6 +23,7 @@ import ContestSubmitted from "../page/Dashboard/Creator/ContestSubmitted";
 import ContestSubmitDetails from "../page/Dashboard/Creator/ContestSubmitDetails";
 import MyWinningContext from "../page/Dashboard/NormalUser/MyWinningContext";
 import LeaderBoard from "../page/LeaderBoard";
+import SavedContests from "../page/Dashboard/SavedContests";
 import Preparation from "../page/Preparation/Preparation";
 
 const router = createBrowserRouter([
@@ -97,6 +98,10 @@ const router = createBrowserRouter([
             {
                 path: 'manageContest',
                 element: <AdminRoute><ManageContests /></AdminRoute>
+            },
+            {
+                path: 'saved',
+                element: <SavedContests />
             },
             // Normal user
             {

@@ -1,34 +1,131 @@
-import HelmetTitle from "../../components/HelmetTitle";
-import useAuth from "../../hooks/useAuth";
+/* eslint-disable react/prop-types */
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
+import HelmetTitle from "../../components/HelmetTitle";
+import Spinner from "../../components/shared/Spinner";
+import ErrorState from "../../components/shared/ErrorState";
+import useAuth from "../../hooks/useAuth";
+import useRole from "../../hooks/useRole";
+import useAxiosSecure from "../../hooks/useAxiosSecure";
+import { formatDate, money, timeLeft } from "../../utils/contest";
+
+const Stat = ({ label, value, hint, accent }) => (
+    <div className="border-[1.5px] border-base-content bg-base-100 p-5">
+        <p className="label-mono text-base-content/60">{label}</p>
+        <p className={`mt-2 font-display text-5xl font-semibold leading-none ${accent ? 'text-primary' : ''}`}>{value}</p>
+        {hint && <p className="mt-3 text-sm text-base-content/60">{hint}</p>}
+    </div>
+);
+
+const Action = ({ to, title, text }) => (
+    <Link to={to} className="group flex items-start justify-between gap-4 border-b border-base-content py-4 hover:bg-base-200 px-1">
+        <span>
+            <span className="block font-display text-xl font-semibold group-hover:text-primary">{title}</span>
+            <span className="text-sm text-base-content/65">{text}</span>
+        </span>
+        <span aria-hidden="true" className="label-mono mt-1">→</span>
+    </Link>
+);
 
 const Welcome = () => {
     const { user } = useAuth()
+    const { role } = useRole()
+    const axiosSecure = useAxiosSecure()
     const firstName = user?.displayName?.split(' ')[0] || 'there'
+    const { data: stats, isLoading, isError } = useQuery({
+        queryKey: ['stats', user?.email, role],
+        enabled: !!user?.email,
+        queryFn: async () => (await axiosSecure.get('/stats')).data,
+    })
 
     return (
-        <div className="flex flex-col items-center justify-center min-h-[calc(100vh-8rem)] px-4 py-10">
+        <div>
             <HelmetTitle title="Dashboard" />
-            <div className="w-full max-w-3xl rounded-2xl bg-gradient-to-br from-primary via-primary to-secondary p-8 md:p-12 text-primary-content shadow-soft-lg text-center">
-                <div className="text-5xl md:text-6xl mb-4">🎉</div>
-                <h1 className="text-3xl md:text-4xl font-bold font-display">Welcome, {firstName}!</h1>
-                <p className="mt-2 text-primary-content/85 font-medium md:text-lg">
-                    {user?.email ? `${user.email} · ` : ''}your hub for creating, joining and winning contests.
-                </p>
-            </div>
+            <header className="mb-8 border-b-[1.5px] border-base-content pb-6">
+                <p className="label-mono text-primary">{role || 'member'} dashboard</p>
+                <h1 className="mt-2 text-5xl font-semibold md:text-6xl">Hello, {firstName}.</h1>
+            </header>
 
-            <div className="mt-8 grid w-full max-w-3xl gap-4 sm:grid-cols-2">
-                <Link to="/allContest" className="group rounded-2xl bg-base-100 p-6 ring-1 ring-base-300 shadow-soft hover:-translate-y-1 transition-all duration-300">
-                    <div className="text-3xl">🎯</div>
-                    <h2 className="mt-2 text-lg font-bold font-display text-base-content group-hover:text-primary transition-colors">Join a contest</h2>
-                    <p className="mt-1 text-sm font-medium text-base-content/60">Browse live contests, enter with a card or free, and submit your task.</p>
-                </Link>
-                <Link to="/dashboard/myCreated" className="group rounded-2xl bg-base-100 p-6 ring-1 ring-base-300 shadow-soft hover:-translate-y-1 transition-all duration-300">
-                    <div className="text-3xl">🎬</div>
-                    <h2 className="mt-2 text-lg font-bold font-display text-base-content group-hover:text-primary transition-colors">Host your own</h2>
-                    <p className="mt-1 text-sm font-medium text-base-content/60">Create a contest, review submissions and declare winners.</p>
-                </Link>
-            </div>
+            {isLoading ? <Spinner fullScreen={false} /> : isError || !stats ? <ErrorState message="Could not load your stats." /> : (
+                <div className="grid gap-10 lg:grid-cols-12">
+                    <div className="lg:col-span-8">
+                        {stats.role === 'admin' && (
+                            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                                <Stat label="Users" value={stats.users} hint={`${stats.creators} creators`} />
+                                <Stat label="Contests" value={stats.contests} hint={`${stats.accepted} live`} />
+                                <Stat label="Awaiting review" value={stats.pending} accent={stats.pending > 0} hint="Approve or reject" />
+                                <Stat label="Entries" value={stats.entries} />
+                                <Stat label="Entry revenue" value={money(stats.revenue)} accent />
+                            </div>
+                        )}
+                        {stats.role === 'creator' && (
+                            <>
+                                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                                    <Stat label="Contests created" value={stats.total} hint={`${stats.accepted} live · ${stats.pending} pending`} />
+                                    <Stat label="Total participants" value={stats.participants} />
+                                    <Stat label="Entry revenue" value={money(stats.revenue)} accent />
+                                </div>
+                                {stats.awaitingWinner > 0 && (
+                                    <Link to="/dashboard/contestSubmitted" className="mt-4 flex items-center justify-between gap-3 border-[1.5px] border-base-content bg-primary p-4 text-primary-content">
+                                        <span className="font-semibold">{stats.awaitingWinner} contest{stats.awaitingWinner > 1 ? 's' : ''} past deadline need a winner</span>
+                                        <span className="label-mono">Review →</span>
+                                    </Link>
+                                )}
+                                {stats.top?.length > 0 && (
+                                    <div className="mt-8">
+                                        <p className="label-mono mb-2 text-base-content/60">Your most entered contests</p>
+                                        <ol className="border-t-[1.5px] border-base-content">
+                                            {stats.top.map((c, i) => (
+                                                <li key={c._id} className="flex items-center gap-4 border-b border-base-content py-3">
+                                                    <span className="font-display text-2xl text-primary w-8">{i + 1}</span>
+                                                    <span className="flex-1 font-semibold">{c.contestName}</span>
+                                                    <span className="label-mono">{c.participation} entries</span>
+                                                </li>
+                                            ))}
+                                        </ol>
+                                    </div>
+                                )}
+                            </>
+                        )}
+                        {stats.role === 'user' && (
+                            <>
+                                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                                    <Stat label="Entered" value={stats.entries} />
+                                    <Stat label="Won" value={stats.wins} accent={stats.wins > 0} hint={stats.entries ? `${stats.winRate}% win rate` : undefined} />
+                                    <Stat label="Prize won" value={money(stats.prizeWon)} accent />
+                                    <Stat label="Saved" value={stats.saved} />
+                                </div>
+                                <div className="mt-8">
+                                    <p className="label-mono mb-2 text-base-content/60">Your next deadlines</p>
+                                    {stats.upcoming?.length ? (
+                                        <ul className="border-t-[1.5px] border-base-content">
+                                            {stats.upcoming.map(c => (
+                                                <li key={c._id} className="flex items-center justify-between gap-4 border-b border-base-content py-3">
+                                                    <span className="font-semibold">{c.contestName}</span>
+                                                    <span className="label-mono text-right">{timeLeft(c.deadline)} left<span className="block text-base-content/50">{formatDate(c.deadline)}</span></span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    ) : (
+                                        <p className="border-[1.5px] border-dashed border-base-content p-6 text-base-content/70">Nothing due. <Link className="underline" to="/allContest">Find a contest to enter</Link>.</p>
+                                    )}
+                                </div>
+                            </>
+                        )}
+                    </div>
+
+                    <aside className="lg:col-span-4">
+                        <p className="label-mono mb-2 text-base-content/60">Shortcuts</p>
+                        <div className="border-t-[1.5px] border-base-content">
+                            <Action to="/allContest" title="Browse contests" text="Filter by prize, fee and deadline." />
+                            <Action to="/dashboard/saved" title="Saved contests" text="Everything you bookmarked." />
+                            {stats.role === 'creator' && <Action to="/dashboard/addContest" title="Host a contest" text="Create a new brief." />}
+                            {stats.role === 'admin' && <Action to="/dashboard/manageContest" title="Review contests" text="Approve or reject pending contests." />}
+                            {stats.role === 'user' && <Action to="/dashboard/myContest" title="My entries" text="Submit your task and track results." />}
+                        </div>
+                    </aside>
+                </div>
+            )}
         </div>
     );
 };

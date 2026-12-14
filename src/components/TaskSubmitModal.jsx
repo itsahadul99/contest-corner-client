@@ -65,7 +65,7 @@ const TaskSubmitModal = ({ setModalOpen, isOpen, contest }) => {
                     leaveFrom="opacity-100"
                     leaveTo="opacity-0"
                 >
-                    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm" />
+                    <div className="fixed inset-0 bg-base-content/60" />
                 </TransitionChild>
 
                 <div className="fixed inset-0 overflow-y-auto">
@@ -79,18 +79,18 @@ const TaskSubmitModal = ({ setModalOpen, isOpen, contest }) => {
                             leaveFrom="opacity-100 scale-100"
                             leaveTo="opacity-0 scale-95"
                         >
-                            <DialogPanel className="w-full max-w-md transform overflow-hidden rounded-card bg-base-100 p-6 text-left align-middle shadow-soft-lg ring-1 ring-base-300 transition-all">
-                                <DialogTitle as="h3" className="text-center font-display text-lg font-bold leading-6 text-base-content">
-                                    Write your answer
+                            <DialogPanel className="w-full max-w-md transform overflow-hidden border-[1.5px] border-base-content bg-base-100 p-6 text-left align-middle shadow-hard transition-all">
+                                <DialogTitle as="h3" className="font-display text-2xl font-semibold text-base-content">
+                                    Submit your entry
                                 </DialogTitle>
                                 <div className="mt-4">
-                                    <p className="rounded-xl bg-base-200 px-4 py-3 text-sm">
-                                        <span className="font-bold">Your Task:</span>{" "}
+                                    <p className="border-l-4 border-primary bg-base-200 px-4 py-3 text-sm">
+                                        <span className="label-mono mr-1 text-primary">Task</span>{" "}
                                         <span className="text-base-content/75">{contest?.taskSubmited || contest?.task}</span>
                                     </p>
                                     <form onSubmit={handleSubmit} className="mt-4 space-y-4">
                                         <div>
-                                            <label htmlFor="task-answer" className="sr-only">
+                                            <label htmlFor="task-answer" className="label-mono mb-1.5 block text-base-content/70">
                                                 Your answer
                                             </label>
                                             <textarea
@@ -99,10 +99,10 @@ const TaskSubmitModal = ({ setModalOpen, isOpen, contest }) => {
                                                 maxLength={500}
                                                 value={answer}
                                                 onChange={(e) => setAnswer(e.target.value)}
-                                                className="w-full rounded-btn bg-base-200 p-4 text-sm text-base-content ring-1 ring-base-300 placeholder:text-base-content/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                                                placeholder="Write your answer here (max 500 characters)"
+                                                className="textarea w-full p-4 text-sm"
+                                                placeholder="Submit your entry here (max 500 characters)"
                                             />
-                                            <p className="mt-1 text-right text-xs text-base-content/40">{answer.length}/500</p>
+                                            <p className="label-mono mt-1 text-right text-base-content/60">{answer.length}/500</p>
                                         </div>
                                         {serverError && <p role="alert" className="text-sm font-medium text-error">{serverError}</p>}
                                         <div className="flex justify-end gap-3">
@@ -110,7 +110,7 @@ const TaskSubmitModal = ({ setModalOpen, isOpen, contest }) => {
                                                 type="button"
                                                 disabled={submitting}
                                                 onClick={close}
-                                                className="btn btn-ghost btn-sm text-base-content/70 hover:bg-base-200"
+                                                className="btn btn-outline btn-sm"
                                             >
                                                 Cancel
                                             </button>

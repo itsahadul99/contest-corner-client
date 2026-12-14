@@ -1,58 +1,96 @@
-@import url('https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400&family=Sora:wght@400;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400;1,9..144,600&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /* ---------------------------------------------------------------------------
-   Base layer — every surface derives from the active daisyUI theme variables
-   (--b1 / --b2 / --bc / --p / --s ...), set on <html> by daisyUI + the inline
-   script in index.html. Nothing here pins a light-only color.
+   Editorial base. Every colour comes from the active daisyUI theme variables.
 --------------------------------------------------------------------------- */
 @layer base {
-  html {
-    scroll-behavior: smooth;
+  /* daisyUI exposes bare oklch components; alias them once as real colours. */
+  :root, [data-theme] {
+    --ink: oklch(var(--bc));
+    --paper: oklch(var(--b1));
+    --paper-2: oklch(var(--b2));
+    --paper-3: oklch(var(--b3));
+    --accent-red: oklch(var(--p));
   }
+  html { scroll-behavior: smooth; }
 
   body {
-    font-family: "Lato", ui-sans-serif, system-ui, sans-serif;
-    background-color: var(--b1, #ffffff);
-    color: var(--bc, #17171e);
+    font-family: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+    background-color: var(--paper);
+    color: var(--ink);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: "Sora", "Lato", ui-sans-serif, system-ui, sans-serif;
+    font-family: "Fraunces", Georgia, serif;
+    font-variation-settings: "opsz" 96;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
   }
 
-  ::selection {
-    background-color: var(--p, #6366f1);
-    color: var(--pc, #ffffff);
-  }
+  ::selection { background-color: var(--ink); color: var(--paper); }
 
-  /* Visible focus for keyboard users on every theme. */
   :focus-visible {
-    outline: 2px solid var(--p, #6366f1);
+    outline: 2px solid var(--accent-red);
     outline-offset: 2px;
-    border-radius: 2px;
   }
 }
 
-/* Subtle branded scrollbar (WebKit). */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+@layer components {
+  /* Mono "label" type used for eyebrows, meta and table heads. */
+  .label-mono {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  /* Ruled surfaces instead of shadowed cards. */
+  .ink-box { border: 1.5px solid var(--ink); background: var(--paper); }
+  .ink-box-hover { transition: transform .12s ease, box-shadow .12s ease; }
+  .ink-box-hover:hover { transform: translate(-3px, -3px); box-shadow: 4px 4px 0 0 var(--ink); }
+  .rule { border-top: 1.5px solid var(--ink); }
+  .rule-b { border-bottom: 1.5px solid var(--ink); }
+
+  /* Buttons: solid ink / outline, square, press effect. */
+  .btn { text-transform: none; font-weight: 600; letter-spacing: 0; box-shadow: none; }
+  .btn-primary { background: var(--accent-red); border-color: var(--ink); color: var(--pc); }
+  .btn-primary:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .btn-outline { border-color: var(--ink); color: var(--ink); }
+  .btn-outline:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  /* Form controls: boxed, ruled, no soft glow. */
+  .input, .select, .textarea, .file-input {
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+    border-radius: 0;
+  }
+  .input:focus, .select:focus, .textarea:focus {
+    outline: 2px solid var(--accent-red);
+    outline-offset: 0;
+    border-color: var(--ink);
+  }
+  .table :where(th) { font-family: "JetBrains Mono", monospace; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; background: transparent; }
+  .table :where(thead, tbody) :where(tr) { border-color: var(--ink); }
 }
-::-webkit-scrollbar-track {
-  background: var(--b2, #f4f4fa);
-}
-::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--p, #6366f1) 45%, transparent);
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--p, #6366f1) 70%, transparent);
+
+/* Square, quiet scrollbar. */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--paper-2); }
+::-webkit-scrollbar-thumb { background: var(--ink); border: 2px solid var(--paper-2); }
+
+/* Scrolling tag ticker (home). */
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ticker-track { display: flex; width: max-content; animation: ticker 38s linear infinite; }
+.ticker-track:hover { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none; }
+  html { scroll-behavior: auto; }
 }
 
 /* ---------------------------------------------------------------------------
@@ -66,39 +104,39 @@
 --------------------------------------------------------------------------- */
 @layer utilities {
   /* Surfaces */
-  .bg-white { background-color: var(--b1, #ffffff); }
+  .bg-white { background-color: oklch(var(--b1)); }
   .bg-gray-50,
-  .bg-gray-100 { background-color: var(--b2, #f4f4fa); }
+  .bg-gray-100 { background-color: oklch(var(--b2)); }
   .bg-gray-200,
-  .bg-gray-300 { background-color: var(--b3, #e7e7f1); }
-  .bg-gray-400 { background-color: color-mix(in srgb, var(--bc, #17171e) 30%, transparent); }
+  .bg-gray-300 { background-color: oklch(var(--b3)); }
+  .bg-gray-400 { background-color: color-mix(in srgb, oklch(var(--bc)) 30%, transparent); }
   .bg-gray-700,
-  .bg-gray-800 { background-color: var(--bc, #17171e); }
-  .bg-indigo-100 { background-color: color-mix(in srgb, var(--p, #6366f1) 12%, transparent); }
+  .bg-gray-800 { background-color: oklch(var(--bc)); }
+  .bg-indigo-100 { background-color: color-mix(in srgb, oklch(var(--p)) 12%, transparent); }
   .bg-indigo-500,
-  .bg-indigo-600 { background-color: var(--p, #6366f1); }
+  .bg-indigo-600 { background-color: oklch(var(--p)); }
 
   /* Text */
   .text-black,
   .text-gray-900,
-  .text-gray-800 { color: var(--bc, #17171e); }
-  .text-gray-700 { color: color-mix(in srgb, var(--bc, #17171e) 82%, transparent); }
-  .text-gray-600 { color: color-mix(in srgb, var(--bc, #17171e) 70%, transparent); }
-  .text-gray-500 { color: color-mix(in srgb, var(--bc, #17171e) 60%, transparent); }
-  .text-gray-400 { color: color-mix(in srgb, var(--bc, #17171e) 50%, transparent); }
+  .text-gray-800 { color: oklch(var(--bc)); }
+  .text-gray-700 { color: color-mix(in srgb, oklch(var(--bc)) 82%, transparent); }
+  .text-gray-600 { color: color-mix(in srgb, oklch(var(--bc)) 70%, transparent); }
+  .text-gray-500 { color: color-mix(in srgb, oklch(var(--bc)) 60%, transparent); }
+  .text-gray-400 { color: color-mix(in srgb, oklch(var(--bc)) 50%, transparent); }
   .text-indigo-500,
   .text-indigo-600,
-  .text-indigo-800 { color: var(--p, #6366f1); }
+  .text-indigo-800 { color: oklch(var(--p)); }
 
   /* Borders */
   .border-gray-100,
-  .border-gray-300 { border-color: var(--b3, #e7e7f1); }
+  .border-gray-300 { border-color: oklch(var(--b3)); }
 
   /* Hovers (only the light gray ones need remapping) */
   .hover\:bg-gray-100:hover,
-  .hover\:bg-gray-200:hover { background-color: var(--b3, #e7e7f1); }
-  .hover\:bg-gray-300:hover { background-color: var(--b3, #e7e7f1); }
+  .hover\:bg-gray-200:hover { background-color: oklch(var(--b3)); }
+  .hover\:bg-gray-300:hover { background-color: oklch(var(--b3)); }
   .hover\:bg-gray-700:hover,
-  .hover\:bg-gray-800:hover { background-color: color-mix(in srgb, var(--bc, #17171e) 88%, transparent); }
-  .focus\:bg-gray-200:focus { background-color: var(--b3, #e7e7f1); }
+  .hover\:bg-gray-800:hover { background-color: color-mix(in srgb, oklch(var(--bc)) 88%, transparent); }
+  .focus\:bg-gray-200:focus { background-color: oklch(var(--b3)); }
 }

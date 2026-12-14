@@ -4,10 +4,10 @@ import SectionTitle from "../../components/shared/SectionTitle";
 import { studyPlans } from "../../utils";
 
 const CATEGORIES = [
-    { name: "Logo Design", key: "logoDesign", icon: "🎨" },
-    { name: "Digital Marketing", key: "digitalMarketing", icon: "📣" },
-    { name: "Book Review", key: "bookReview", icon: "📚" },
-    { name: "Game Review", key: "gameReview", icon: "🎮" },
+    { name: "Logo Design", key: "logoDesign" },
+    { name: "Digital Marketing", key: "digitalMarketing" },
+    { name: "Book Review", key: "bookReview" },
+    { name: "Game Review", key: "gameReview" },
 ];
 
 const RESOURCES = [
@@ -48,56 +48,48 @@ const Preparation = () => {
                 />
 
                 <SectionTitle title="Structured Study Plans" subTitle="3-week roadmap" />
-                <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:gap-6">
-                    {CATEGORIES.map(({ name, key, icon }) => (
-                        <article key={key} className="rounded-card bg-base-100 p-6 ring-1 ring-base-300 shadow-soft transition-shadow duration-300 hover:shadow-soft-lg">
-                            <h2 className="flex items-center gap-3 font-display text-lg font-bold md:text-xl">
-                                <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-xl">
-                                    {icon}
-                                </span>
-                                {name}
-                            </h2>
-                            <ul className="mt-4 space-y-2.5">
+                <div className="grid grid-cols-1 border-[1.5px] border-base-content md:grid-cols-2">
+                    {CATEGORIES.map(({ name, key }, i) => (
+                        <article key={key} className={`p-6 md:p-8 ${i % 2 === 0 ? "md:border-r-[1.5px]" : ""} ${i > 0 ? "border-t-[1.5px]" : ""} ${i === 1 ? "md:border-t-0" : ""} border-base-content`}>
+                            <p className="label-mono text-primary">Track {String(i + 1).padStart(2, "0")}</p>
+                            <h2 className="mt-2 text-3xl font-semibold">{name}</h2>
+                            <ol className="mt-5">
                                 {studyPlans
                                     .filter((plan) => plan.category === key)
                                     .map((plan, index) => (
-                                        <li key={index} className="flex items-start gap-2.5 text-sm text-base-content/75">
-                                            <svg aria-hidden="true" className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                                            </svg>
+                                        <li key={index} className="grid grid-cols-[2.5rem_1fr] gap-2 border-t border-base-content/40 py-3 text-base-content/80">
+                                            <span className="label-mono pt-0.5 text-primary">W{index + 1}</span>
                                             <span>{plan.plan}</span>
                                         </li>
                                     ))}
-                            </ul>
+                            </ol>
                         </article>
                     ))}
                 </div>
 
-                <div className="mt-16">
-                    <SectionTitle title="Recommended Resources" subTitle="Learn more" />
-                    <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-                        {RESOURCES.map((group) => (
-                            <div key={group.title} className="rounded-card bg-base-100 p-6 ring-1 ring-base-300 shadow-soft">
-                                <h3 className="font-display text-base font-bold text-primary">{group.title}</h3>
-                                <div className="mt-4 flex flex-col gap-2.5">
-                                    {group.links.map((link) => (
+                <SectionTitle title="Recommended Resources" subTitle="Learn more" />
+                <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+                    {RESOURCES.map((group) => (
+                        <div key={group.title}>
+                            <h3 className="border-b-[1.5px] border-base-content pb-2 text-2xl font-semibold">{group.title}</h3>
+                            <ul>
+                                {group.links.map((link) => (
+                                    <li key={link.label}>
                                         <a
-                                            key={link.label}
                                             href={link.href}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="group inline-flex items-center justify-between rounded-xl bg-base-200 px-4 py-2.5 text-sm font-medium text-base-content/80 transition-colors hover:bg-primary/10 hover:text-primary"
+                                            className="group flex items-center justify-between border-b border-base-content/40 py-3 font-medium hover:text-primary"
                                         >
-                                            {link.label}
-                                            <svg aria-hidden="true" className="h-4 w-4 opacity-40 transition-opacity group-hover:opacity-100" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                                            </svg>
+                                            <span className="underline-offset-4 group-hover:underline">{link.label}</span>
+                                            <span className="label-mono" aria-hidden="true">&nearr;</span>
+                                            <span className="sr-only">(opens in new tab)</span>
                                         </a>
-                                    ))}
-                                </div>
-                            </div>
-                        ))}
-                    </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    ))}
                 </div>
             </Container>
         </div>
