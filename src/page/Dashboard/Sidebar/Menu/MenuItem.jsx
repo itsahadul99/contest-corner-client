@@ -6,13 +6,15 @@ const MenuItem = ({ label, address, icon: Icon }) => {
       to={address}
       end
       className={({ isActive }) =>
-        `flex items-center px-4 py-2 my-5  transition-colors duration-300 transform  hover:bg-gray-300   hover:text-gray-700 ${
-          isActive ? 'bg-gray-300  text-gray-700' : 'text-gray-600'
+        `flex items-center gap-3 mx-2 px-4 py-2.5 my-1 rounded-btn transition-colors duration-200 text-sm font-semibold ${
+          isActive
+            ? 'bg-primary text-primary-content shadow-soft'
+            : 'text-base-content/70 hover:bg-primary/10 hover:text-primary'
         }`
       }
     >
-      <Icon className='size-5' />
-      <span className='mx-4 font-medium'>{label}</span>
+      <Icon className='size-5 shrink-0' />
+      <span>{label}</span>
     </NavLink>
   )
 }

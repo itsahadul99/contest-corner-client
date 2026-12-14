@@ -1,62 +1,107 @@
 import { useQuery } from "@tanstack/react-query";
-import SectionTitle from "../components/shared/SectionTitle";
+import PageHero from "../components/shared/PageHero";
+import Spinner from "../components/shared/Spinner";
+import ErrorState from "../components/shared/ErrorState";
 import useAxiosSecure from "../hooks/useAxiosSecure";
 import Container from "../components/shared/Container";
 import useAuth from "../hooks/useAuth";
+import { queryKeys } from "../utils/queryKeys";
+
+// Medal tint for the top three — intentionally brand-accent, not theme-critical.
+const RANK_BADGE = {
+    1: "bg-[#f5b301] text-black shadow-soft",
+    2: "bg-slate-300 text-slate-800 shadow-soft",
+    3: "bg-[#e8873a] text-white shadow-soft",
+};
+
 const LeaderBoard = () => {
     const axiosSecure = useAxiosSecure();
-    const { user } = useAuth()
-    const { data: leaderBoard = [] } = useQuery({
-        queryKey: ['leaderBoard'],
+    const { user } = useAuth();
+    const { data: leaderBoard = [], isLoading, isError } = useQuery({
+        queryKey: queryKeys.leaderBoard(),
         queryFn: async () => {
-            const { data } = await axiosSecure.get('/leaderBoard')
+            const { data } = await axiosSecure.get("/leaderBoard");
             return data;
-        }
-    })
-    return (
-        <div className="min-h-[calc(100vh-380px)]">
-            <SectionTitle title="See Your Position" subTitle="See your label" />
-            <Container>
-                <div className="flex flex-col items-center justify-center py-8 md:py-12 bg-gradient-to-br from-gray-100 to-gray-200">
-                    <div className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-2xl">
-                        <h2 className="text-2xl md:text-3xl lg:text-4xl font-extrabold text-center mb-6 text-indigo-600">Leaderboard</h2>
+        },
+    });
 
+    const myIndex = leaderBoard.findIndex((data) => data.email === user?.email);
+    const myRank = myIndex === -1 ? null : myIndex + 1;
+
+    return (
+        <div className="min-h-[calc(100vh-380px)] pb-16">
+            <Container>
+                <PageHero
+                    eyebrow="Hall of fame"
+                    title="Leaderboard"
+                    subtitle="The creators who won the most contests across the platform. Climb the ranks with your next win."
+                />
+
+                {isLoading ? (
+                    <Spinner fullScreen={false} />
+                ) : isError ? (
+                    <ErrorState />
+                ) : leaderBoard.length === 0 ? (
+                    <p className="py-14 text-center font-medium text-base-content/60">
+                        The leaderboard is empty — enter a contest and win to appear here!
+                    </p>
+                ) : (
+                    <div className="overflow-hidden rounded-card bg-base-100 ring-1 ring-base-300 shadow-soft">
                         <div className="overflow-x-auto">
-                            <table className="w-full border-collapse bg-white">
+                            <table className="w-full text-sm md:text-base">
                                 <thead>
-                                    <tr className="bg-indigo-100 text-indigo-800">
-                                        <th className="px-6 py-3 text-left font-medium">#</th>
-                                        <th className="px-6 py-3 text-left font-medium">Name</th>
-                                        <th className="px-6 py-3 text-left font-medium">Email</th>
-                                        <th className="px-6 py-3 text-left font-medium">Wins</th>
+                                    <tr className="bg-base-200 text-left text-xs uppercase tracking-wide text-base-content/60">
+                                        <th className="px-5 py-3.5 font-semibold md:px-7">Rank</th>
+                                        <th className="px-5 py-3.5 font-semibold md:px-7">Name</th>
+                                        <th className="hidden px-5 py-3.5 font-semibold md:table-cell md:px-7">Email</th>
+                                        <th className="px-5 py-3.5 text-right font-semibold md:px-7">Wins</th>
                                     </tr>
                                 </thead>
-                                <tbody className="text-gray-700">
-                                    {leaderBoard.map((data, idx) => (
-                                        <tr
-                                            key={idx}
-                                            className={`border-b hover:bg-indigo-50 transition ${idx % 2 === 0 ? "bg-gray-50" : "bg-white"
+                                <tbody>
+                                    {leaderBoard.map((data, idx) => {
+                                        const isMe = data.email === user?.email;
+                                        const rank = idx + 1;
+                                        return (
+                                            <tr
+                                                key={`${data.email}-${idx}`}
+                                                className={`border-t border-base-300 transition-colors hover:bg-base-200/60 ${
+                                                    isMe ? "bg-primary/5 ring-1 ring-inset ring-primary/40" : ""
                                                 }`}
-                                        >
-                                            <td className="px-6 py-3 text-left">{idx + 1}</td>
-                                            <td className="px-6 py-3 text-left font-semibold">
-                                                {data.name ? data.name : "Unknown"}
-                                            </td>
-                                            <td className="px-6 py-3 text-left">{data.email}</td>
-                                            <td className="px-6 py-3 text-left font-bold">{data.winCount}</td>
-                                        </tr>
-                                    ))}
+                                            >
+                                                <td className="px-5 py-3.5 md:px-7">
+                                                    <span
+                                                        className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-sm font-extrabold ${
+                                                            rank <= 3 ? RANK_BADGE[rank] : "bg-base-200 text-base-content/70"
+                                                        }`}
+                                                    >
+                                                        {rank}
+                                                    </span>
+                                                </td>
+                                                <td className="px-5 py-3.5 font-semibold md:px-7">
+                                                    {data.name ? data.name : "Unknown"}
+                                                    {isMe && (
+                                                        <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary-content">
+                                                            You
+                                                        </span>
+                                                    )}
+                                                </td>
+                                                <td className="hidden px-5 py-3.5 text-base-content/60 md:table-cell md:px-7">{data.email}</td>
+                                                <td className="px-5 py-3.5 text-right font-extrabold text-primary md:px-7">{data.winCount}</td>
+                                            </tr>
+                                        );
+                                    })}
                                 </tbody>
                             </table>
                         </div>
 
-                        <div className="mt-6 p-4 bg-indigo-100 rounded-xl text-center shadow-lg">
-                            <p className="text-indigo-800 font-semibold text-lg">
-                                Your Rank: {leaderBoard.findIndex(data => data.email === user?.email) + 1 || "Not Available"}
+                        <div className="flex items-center justify-between gap-3 border-t border-base-300 bg-base-100 px-5 py-4 md:px-7">
+                            <p className="text-sm font-medium text-base-content/60">Your rank</p>
+                            <p className="rounded-full bg-primary/10 px-4 py-1.5 text-sm font-extrabold text-primary">
+                                {myRank ?? "Not Available"}
                             </p>
                         </div>
                     </div>
-                </div>
+                )}
             </Container>
         </div>
     );

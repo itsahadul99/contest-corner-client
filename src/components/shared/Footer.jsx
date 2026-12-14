@@ -1,49 +1,60 @@
+import { Link } from "react-router-dom";
 import { FaFacebook, FaInstagram, FaLinkedinIn } from "react-icons/fa";
 
 const Footer = () => {
     return (
-        <footer className="bg-base-200">
-            <div className="max-w-7xl mx-auto py-5 md:py-8 lg:py-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 justify-center items-center *:flex *:flex-col *:mx-auto border-b border-b-white">
-                <div className="text-center space-y-5">
-                    <h3 className="text-xl md:text-2xl lg:text-3xl text-primary font-bold text-opacity-100 ">Contest<span className="text-secondary">Corner</span></h3>
-                    <div>
-                        <p className="text-sm font-semibold text-opacity-80">
-                            123 Dhanmondi , Dhanmondi City, Dhaka
-                            Phone: +123-456-7890
-                            Email: info@servenest.com</p>
-                        <div className="flex items-center justify-center mt-3 gap-3">
-                            <FaFacebook size={25} className="hover:text-primary cursor-pointer" />
-                            <FaInstagram size={25} className="hover:text-rose-400 cursor-pointer" />
-                            <FaLinkedinIn size={25} className="hover:text-primary cursor-pointer" />
-                        </div>
+        <footer className="bg-base-200 border-t border-base-300">
+            <div className="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+                {/* Brand */}
+                <div className="space-y-4">
+                    <Link to="/" className="text-2xl lg:text-3xl font-black text-primary font-display tracking-tight">
+                        Contest<span className="text-secondary">Corner</span>
+                    </Link>
+                    <p className="text-sm font-medium text-base-content/70 leading-relaxed max-w-xs">
+                        A community contest platform. Create a contest, enter the ones you love, submit your best work and win real prizes.
+                    </p>
+                    <div className="flex items-center gap-3 pt-1">
+                        <a href="#" aria-label="Contest Corner on Facebook" onClick={e => e.preventDefault()} className="text-base-content/70 hover:text-primary transition-colors"><FaFacebook size={20} /></a>
+                        <a href="#" aria-label="Contest Corner on Instagram" onClick={e => e.preventDefault()} className="text-base-content/70 hover:text-rose-400 transition-colors"><FaInstagram size={20} /></a>
+                        <a href="#" aria-label="Contest Corner on LinkedIn" onClick={e => e.preventDefault()} className="text-base-content/70 hover:text-primary transition-colors"><FaLinkedinIn size={20} /></a>
                     </div>
                 </div>
-                <div>
-                    <h6 className="mb-5 uppercase text-lg font-bold text-opacity-80">Services</h6>
-                    <a className="link link-hover">Branding</a>
-                    <a className="link link-hover">Design</a>
-                    <a className="link link-hover">Marketing</a>
-                    <a className="link link-hover">Advertisement</a>
-                </div>
-                <div>
-                    <h6 className="mb-5 uppercase text-lg font-bold text-opacity-80">Company</h6>
-                    <a className="link link-hover">About us</a>
-                    <a className="link link-hover">Contact</a>
-                    <a className="link link-hover">Jobs</a>
-                    <a className="link link-hover">Press kit</a>
-                </div>
-                <div>
-                    <h6 className="mb-5 uppercase text-lg font-bold text-opacity-80">Legal</h6>
-                    <a className="link link-hover">Terms of use</a>
-                    <a className="link link-hover">Privacy policy</a>
-                    <a className="link link-hover">Cookie policy</a>
-                    <a className="link link-hover">Cookie policy</a>
-                </div>
+
+                {/* Explore */}
+                <nav aria-label="Explore">
+                    <h6 className="mb-4 text-sm uppercase tracking-wider font-bold text-base-content">Explore</h6>
+                    <ul className="space-y-2 text-sm font-medium text-base-content/70">
+                        <li><Link to="/allContest" className="hover:text-primary transition-colors">All Contests</Link></li>
+                        <li><Link to="/leaderBoard" className="hover:text-primary transition-colors">Leaderboard</Link></li>
+                        <li><Link to="/preparation" className="hover:text-primary transition-colors">Preparation</Link></li>
+                        <li><Link to="/dashboard" className="hover:text-primary transition-colors">Dashboard</Link></li>
+                    </ul>
+                </nav>
+
+                {/* For creators */}
+                <nav aria-label="For creators">
+                    <h6 className="mb-4 text-sm uppercase tracking-wider font-bold text-base-content">For Creators</h6>
+                    <ul className="space-y-2 text-sm font-medium text-base-content/70">
+                        <li><Link to="/dashboard/addContest" className="hover:text-primary transition-colors">Host a Contest</Link></li>
+                        <li><Link to="/dashboard/myCreated" className="hover:text-primary transition-colors">My Contests</Link></li>
+                        <li><Link to="/dashboard/contestSubmitted" className="hover:text-primary transition-colors">Review Submissions</Link></li>
+                    </ul>
+                </nav>
+
+                {/* Legal */}
+                <nav aria-label="Legal">
+                    <h6 className="mb-4 text-sm uppercase tracking-wider font-bold text-base-content">Legal</h6>
+                    <ul className="space-y-2 text-sm font-medium text-base-content/70">
+                        <li><a href="#" className="hover:text-primary transition-colors" onClick={e => e.preventDefault()}>Terms of use</a></li>
+                        <li><a href="#" className="hover:text-primary transition-colors" onClick={e => e.preventDefault()}>Privacy policy</a></li>
+                        <li><a href="#" className="hover:text-primary transition-colors" onClick={e => e.preventDefault()}>Fair play rules</a></li>
+                    </ul>
+                </nav>
             </div>
-            <div className="footer footer-center p-4">
-                <aside>
-                    <p className="text-sm md:text-lg">Copyright © 2024 - All right reserved by Contest Corner Co.</p>
-                </aside>
+            <div className="border-t border-base-300">
+                <p className="text-center text-sm py-4 text-base-content/60">
+                    © {new Date().getFullYear()} Contest Corner. All rights reserved.
+                </p>
             </div>
         </footer>
     );

@@ -59,36 +59,45 @@ const AuthProvider = ({ children }) => {
       name: user?.displayName,
       email: user?.email,
       role: 'user',
-      status: 'unblocked'
+      status: 'unblocked',
+      img: user?.photoURL || '',
     }
     const { data } = await axios.put(`${import.meta.env.VITE_API_URL}/user`, userInfo)
     return data
   }
   // onAuthStateChange
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, currentUser => {
+    let active = true
+    const unsubscribe = onAuthStateChanged(auth, async currentUser => {
+      if (!active) return
       setUser(currentUser)
       if (currentUser) {
-        saveUser(currentUser)
-        // get the token 
-        const email = { email: currentUser?.email }
-        axiosCommon.post('/jwt', email)
-          .then(res => {
-            if (res.data.token) {
-              localStorage.setItem('access-token', res.data.token)
-              setLoading(false)
-            }
-          })
-      }
-      else {
+        try {
+          // Make sure the user row exists on the server BEFORE minting a token,
+          // so protected requests (which load that row) never 401 right after login.
+          await saveUser(currentUser)
+          const { data } = await axiosCommon.post('/jwt', { email: currentUser?.email })
+          if (active && data.token) {
+            localStorage.setItem('access-token', data.token)
+          }
+        } catch (err) {
+          // Never leave the app stuck on the loading spinner.
+          localStorage.removeItem('access-token')
+        } finally {
+          if (active) setLoading(false)
+        }
+      } else {
         localStorage.removeItem('access-token')
-        setLoading(false)
+        if (active) setLoading(false)
       }
     })
     return () => {
+      active = false
       return unsubscribe()
     }
-  }, [axiosCommon])
+    // axiosCommon is a stable module-level instance.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const authInfo = {
     user,

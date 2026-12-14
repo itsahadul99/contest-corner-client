@@ -4,7 +4,7 @@ import MenuItem from './MenuItem'
 const AdminMenu = () => {
     return (
         <>
-            <MenuItem icon={FaUsers} label='Manage User' address='manageUser' />
+            <MenuItem icon={FaUsers} label='Manage Users' address='manageUser' />
             <MenuItem icon={MdManageHistory} label='Manage Contests' address='manageContest' />
         </>
     );

@@ -1,57 +1,75 @@
 import { useState } from 'react'
-import { AiOutlineBars } from 'react-icons/ai'
+import { AiOutlineBars, AiOutlineClose } from 'react-icons/ai'
 import { Link } from 'react-router-dom'
 import useRole from '../../../hooks/useRole'
 import UserMenu from './Menu/UserMenu'
 import CreatorMenu from './Menu/CreatorMenu'
 import AdminMenu from './Menu/AdminMenu'
 import useAuth from '../../../hooks/useAuth'
+
 const Sidebar = () => {
-    const [isActive, setActive] = useState(false)
-    // eslint-disable-next-line no-unused-vars
-    const [role, , ,] = useRole()
-    // Sidebar Responsive Handler
-    const handleToggle = () => {
-        setActive(!isActive)
-    }
-    const {user} = useAuth()
+    const [isOpen, setOpen] = useState(false)
+    const { role } = useRole()
+    const { user } = useAuth()
+
     return (
         <>
-            {/* Small Screen Navbar */}
-            <div className='bg-gray-100 text-gray-800 flex justify-between lg:hidden'>
-                <div>
-                    <div className='block cursor-pointer p-4 font-bold'>
-                        <Link to='/' className="text-sm md:text-2xl lg:text-3xl text-primary font-black">Contest <span className=" text-secondary">Corner</span></Link>
-                    </div>
-                </div>
-                <button onClick={handleToggle} className='mobile-menu-button p-4 focus:outline-none focus:bg-gray-200'>
-                    <AiOutlineBars className='h-5 w-5' />
+            {/* Small screen top bar */}
+            <div className='flex justify-between items-center bg-base-200 border-b border-base-300 lg:hidden'>
+                <Link to='/' className="p-4 text-xl md:text-2xl font-black text-primary font-display tracking-tight">Contest <span className="text-secondary">Corner</span></Link>
+                <button
+                    onClick={() => setOpen(!isOpen)}
+                    aria-label={isOpen ? 'Close menu' : 'Open menu'}
+                    aria-expanded={isOpen}
+                    className='p-4 text-2xl focus:outline-none text-base-content'
+                >
+                    {isOpen ? <AiOutlineClose /> : <AiOutlineBars />}
                 </button>
             </div>
+
             {/* Sidebar */}
-            <div
-                className={`z-10 md:fixed flex flex-col justify-between overflow-x-hidden bg-gray-100 w-64 space-y-6 px-2 py-4 absolute inset-y-0 left-0 transform ${isActive && '-translate-x-full'} md:translate-x-0  transition duration-200 ease-in-out`} >
-                <div>
-                    <div>
-                        <div className='w-full hidden md:flex mx-auto px-2 py-2 shadow-lg rounded-sm'>
-                            <Link to='/' className="text-sm md:text-2xl lg:text-3xl text-primary font-black">Contest <span className="text-secondary">Corner</span></Link>
+            <aside
+                className={`fixed z-30 inset-y-0 left-0 flex flex-col w-64 bg-base-200 border-r border-base-300 transform transition-transform duration-200 ease-in-out lg:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}
+            >
+                <div className='flex flex-col flex-1 px-3 py-5 overflow-y-auto'>
+                    {/* Brand */}
+                    <div className='hidden lg:block px-2 py-2'>
+                        <Link to='/' className="text-2xl lg:text-3xl font-black text-primary font-display tracking-tight">Contest <span className="text-secondary">Corner</span></Link>
+                    </div>
+
+                    {/* Account */}
+                    <div className='mt-4 md:mt-6 flex flex-col items-center gap-2 text-center px-2'>
+                        <img
+                            className='h-24 w-24 rounded-full object-cover ring-2 ring-primary/40'
+                            src={user?.photoURL}
+                            alt={`${user?.displayName || 'User'} avatar`}
+                        />
+                        <div className='min-w-0'>
+                            <p className='font-bold text-base-content truncate'>{user?.displayName || 'Account'}</p>
+                            <p className='text-xs font-medium text-base-content/55 truncate'>{user?.email}</p>
                         </div>
                     </div>
-                    <div className='flex flex-col justify-center items-center mt-5 md:mt-12 rounded-full'>
-                        <img className='h-24 w-24 lg:w-32 lg:h-32 rounded-full border' src={user?.photoURL} alt="Profile img" />
-                        <p className='font-bold mt-2'>{user?.email}</p>
-                    </div>
+
                     {/* Nav Items */}
-                    <div className='flex flex-col justify-between flex-1 mt-6'>
-                        <nav>
-                            {role === "user" && <UserMenu />}
-                            {role === "creator" && <CreatorMenu />}
-                            {role === "admin" && <AdminMenu />}
-                        </nav>
-                    </div>
-                    <hr className='h-1 bg-gray-200' />
+                    <nav className='flex-1 mt-6 space-y-1'>
+                        {role === 'user' && <UserMenu />}
+                        {role === 'creator' && <CreatorMenu />}
+                        {role === 'admin' && <AdminMenu />}
+                    </nav>
                 </div>
-            </div>
+                <div className='border-t border-base-300 px-4 py-3 text-xs font-medium text-base-content/50'>
+                    Signed in as {role || 'guest'}
+                </div>
+            </aside>
+
+            {/* Mobile overlay */}
+            {isOpen && (
+                <div
+                    className='fixed inset-0 z-20 bg-base-content/40 lg:hidden'
+                    aria-hidden="true"
+                    onClick={() => setOpen(false)}
+                />
+            )}
         </>
     )
 }

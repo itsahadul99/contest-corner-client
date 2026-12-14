@@ -6,7 +6,7 @@ import useRole from "../hooks/useRole";
 const CreatorRoute = ({ children }) => {
     const { user, loading } = useAuth();
     const location = useLocation()
-    const [role, , isLoading] = useRole()
+    const { role, isLoading } = useRole()
     if (loading || isLoading) {
         return <div><Spinner /></div>
     }

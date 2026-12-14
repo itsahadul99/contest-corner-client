@@ -3,47 +3,44 @@ import { useState } from "react";
 import ContestCard from "../components/ContestCard";
 import HelmetTitle from "../components/HelmetTitle";
 import Container from "../components/shared/Container";
+import PageHero from "../components/shared/PageHero";
 import Spinner from "../components/shared/Spinner";
+import ErrorState from "../components/shared/ErrorState";
 import useAxiosCommon from "../hooks/useAxiosCommon";
+import { queryKeys } from "../utils/queryKeys";
+
+// Hardcoded category list; "all" renders every Accepted contest.
+const CATEGORIES = ["all", "gaming", "book", "movie", "marketing", "business"];
 
 const AllContest = () => {
     const axiosCommon = useAxiosCommon();
-    const [itemPerPage, setItemPerPage] = useState(9);
+    const [itemPerPage, setItemPerPage] = useState(10);
     const [currentPage, setCurrentPage] = useState(0);
     const [tabValue, setTabValue] = useState("");
-    const { data: contests = [], isLoading } = useQuery({
-        queryKey: ["contests", currentPage, itemPerPage, tabValue],
+    const { data: contests = {}, isLoading, isError } = useQuery({
+        queryKey: queryKeys.contests.list(currentPage, itemPerPage, tabValue),
         queryFn: async () => {
             const url = `/contests?value=${tabValue}&page=${currentPage}&size=${itemPerPage}`;
             const { data } = await axiosCommon.get(url);
             return data;
         },
-        keepPreviousData: true
+        keepPreviousData: true,
     });
     const totalCount = contests.totalCount || 0;
-    // Calculate the number of pages based on totalCount and itemPerPage
     const numberOfPage = Math.ceil(totalCount / itemPerPage);
     const pageNumber = [...Array(numberOfPage).keys()];
 
-    // Handle the change in number of items per page
     const handleItemPerPage = (e) => {
-        const value = parseInt(e.target.value);
-        setItemPerPage(value);
+        setItemPerPage(parseInt(e.target.value));
         setCurrentPage(0);
     };
 
-    // Handle going to the next page
     const handleNext = () => {
-        if (currentPage < pageNumber.length - 1) {
-            setCurrentPage(currentPage + 1);
-        }
+        if (currentPage < pageNumber.length - 1) setCurrentPage(currentPage + 1);
     };
 
-    // Handle going to the previous page
     const handlePrev = () => {
-        if (currentPage > 0) {
-            setCurrentPage(currentPage - 1);
-        }
+        if (currentPage > 0) setCurrentPage(currentPage - 1);
     };
 
     const handleTab = (value) => {
@@ -51,84 +48,119 @@ const AllContest = () => {
         setCurrentPage(0);
     };
 
-    if (isLoading) return <Spinner />;
+    const visibleContests = contests?.data || [];
+    const listEmpty = !isLoading && visibleContests.length === 0;
+
+    const activeChip = (value) =>
+        tabValue === value
+            ? "bg-primary text-primary-content shadow-soft"
+            : "bg-base-200 text-base-content/70 hover:bg-primary/10 hover:text-primary";
+
+    const pageBtn = (active) =>
+        active
+            ? "h-9 w-9 rounded-full bg-primary text-primary-content shadow-soft"
+            : "h-9 w-9 rounded-full bg-base-100 text-base-content/70 ring-1 ring-base-300 hover:bg-primary/10 hover:text-primary";
 
     return (
         <div className="min-h-[calc(100vh-380px)]">
-            <HelmetTitle title="All Contest" />
+            <HelmetTitle title="All Contests" description="Browse live contests across gaming, book, movie, marketing and business categories." />
             <Container>
-                {/* Tab Buttons */}
-                <div className="flex justify-start px-5 lg:px-10 pb-8">
-                    <div className="flex items-center -mx-4 space-x-2 overflow-x-auto overflow-y-hidden sm:justify-center flex-nowrap">
-                        {["gaming", "book", "movie", "marketing", "business"].map((tab) => (
-                            <button
-                                key={tab}
-                                onClick={() => handleTab(tab)}
-                                className={`flex items-center flex-shrink-0 px-5 py-2 border-b-4 ${tabValue === tab ? "border-primary" : ""}`}
-                            >
-                                {tab.charAt(0).toUpperCase() + tab.slice(1)}
-                            </button>
-                        ))}
-                    </div>
+                <PageHero
+                    eyebrow="Browse"
+                    title="All Contests"
+                    subtitle="Pick a category and jump in — entry is open until each deadline, and every prize is real."
+                />
+
+                {/* Category chips */}
+                <div role="tablist" aria-label="Contest categories" className="mb-8 flex flex-wrap items-center justify-center gap-2">
+                    {CATEGORIES.map((tab) => (
+                        <button
+                            key={tab}
+                            role="tab"
+                            aria-selected={tabValue === (tab === "all" ? "" : tab)}
+                            onClick={() => handleTab(tab === "all" ? "" : tab)}
+                            className={`rounded-full px-5 py-2 text-sm font-semibold capitalize transition-colors duration-200 ${activeChip(tab === "all" ? "" : tab)}`}
+                        >
+                            {tab}
+                        </button>
+                    ))}
                 </div>
 
-                {
-                    isLoading ? <Spinner /> : <>
-                        {/* Contest Cards */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-10 items-center">
-                            {contests?.data?.map(
-                                (contest) =>
-                                    contest?.status === "Accepted" && (
-                                        <ContestCard key={contest._id} contest={contest} />
-                                    )
-                            )}
+                {isLoading ? (
+                    <Spinner fullScreen={false} />
+                ) : isError && visibleContests.length === 0 ? (
+                    <ErrorState />
+                ) : (
+                    <>
+                        {listEmpty && (
+                            <p className="py-12 text-center font-medium text-base-content/60">
+                                No contests found{tabValue ? ` for "${tabValue}"` : ""} yet. Check back soon.
+                            </p>
+                        )}
+
+                        {/* Contest cards */}
+                        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-3">
+                            {visibleContests.map((contest) => (
+                                <ContestCard key={contest._id} contest={contest} />
+                            ))}
                         </div>
 
                         {/* Pagination */}
-                        <div className="my-5 lg:my-8 px-2 py-1 md:px-5 md:py-2 bg-gray-100 w-fit mx-auto rounded-full flex items-center space-x-3">
-                            <button
-                                onClick={handlePrev}
-                                className="btn bg-primary text-white rounded-full p-2 hover:bg-primary-dark transition duration-300 ease-in-out transform hover:scale-105"
-                                disabled={currentPage === 0}
-                            >
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
-                                </svg>
-                            </button>
-
-                            {pageNumber.map((number, idx) => (
+                        {!listEmpty && numberOfPage > 0 && (
+                            <nav aria-label="Contest pages" className="mx-auto mt-10 flex w-fit flex-wrap items-center justify-center gap-2 rounded-full bg-base-200 px-4 py-3 ring-1 ring-base-300">
                                 <button
-                                    onClick={() => setCurrentPage(number)}
-                                    key={idx}
-                                    className={`btn ${currentPage === number ? "bg-primary text-white scale-105" : "bg-gray-200 text-gray-700"} 
-            rounded-full p-3 hover:bg-primary hover:text-white hover:scale-105 transition duration-300 ease-in-out`}
+                                    onClick={handlePrev}
+                                    disabled={currentPage === 0}
+                                    aria-label="Previous page"
+                                    className={`${pageBtn(false)} disabled:cursor-not-allowed disabled:opacity-40`}
                                 >
-                                    {number + 1}
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                                    </svg>
                                 </button>
-                            ))}
 
-                            <button
-                                onClick={handleNext}
-                                className="btn bg-primary text-white rounded-full p-2 hover:bg-primary-dark transition duration-300 ease-in-out transform hover:scale-105"
-                                disabled={currentPage === pageNumber.length - 1}
-                            >
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
-                                </svg>
-                            </button>
+                                {pageNumber.map((number) => (
+                                    <button
+                                        key={number}
+                                        onClick={() => setCurrentPage(number)}
+                                        aria-current={currentPage === number ? "page" : undefined}
+                                        className={`${pageBtn(currentPage === number)} text-sm font-semibold transition-colors duration-200`}
+                                    >
+                                        {number + 1}
+                                    </button>
+                                ))}
 
-                            <select
-                                className="h-[40px] bg-gray-200 w-[70px] rounded-lg focus:outline-none hover:bg-gray-300 transition duration-300 ease-in-out"
-                                value={itemPerPage}
-                                onChange={handleItemPerPage}
-                            >
-                                <option value={5}>5</option>
-                                <option value={10}>10</option>
-                                <option value={20}>20</option>
-                            </select>
-                        </div>
+                                <button
+                                    onClick={handleNext}
+                                    disabled={currentPage === pageNumber.length - 1}
+                                    aria-label="Next page"
+                                    className={`${pageBtn(false)} disabled:cursor-not-allowed disabled:opacity-40`}
+                                >
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                                    </svg>
+                                </button>
+
+                                {/* Per-page size */}
+                                <div className="ml-1 flex items-center gap-1.5 border-l border-base-300 pl-3">
+                                    <label htmlFor="per-page" className="text-xs font-medium text-base-content/60">
+                                        Per page
+                                    </label>
+                                    <select
+                                        id="per-page"
+                                        className="h-8 cursor-pointer rounded-full bg-base-100 px-2 text-sm font-medium ring-1 ring-base-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                        value={itemPerPage}
+                                        onChange={handleItemPerPage}
+                                    >
+                                        <option value={5}>5</option>
+                                        <option value={10}>10</option>
+                                        <option value={20}>20</option>
+                                    </select>
+                                </div>
+                            </nav>
+                        )}
                     </>
-                }
+                )}
             </Container>
         </div>
     );

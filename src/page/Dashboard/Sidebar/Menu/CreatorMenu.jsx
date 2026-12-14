@@ -6,8 +6,8 @@ const CreatorMenu = () => {
     return (
         <>
             <MenuItem icon={MdAddToPhotos} label='Add Contest' address='addContest' />
-            <MenuItem icon={BsFillHouseAddFill} label='My Created Contest' address='myCreated' />
-            <MenuItem icon={FcSettings} label='Contest Submitted Page' address='contestSubmitted' />
+            <MenuItem icon={BsFillHouseAddFill} label='My Contests' address='myCreated' />
+            <MenuItem icon={FcSettings} label='Submissions' address='contestSubmitted' />
         </>
     );
 };

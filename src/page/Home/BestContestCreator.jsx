@@ -1,86 +1,91 @@
 import { useQuery } from "@tanstack/react-query";
 import Container from "../../components/shared/Container";
 import SectionTitle from "../../components/shared/SectionTitle";
+import Spinner from "../../components/shared/Spinner";
+import ErrorState from "../../components/shared/ErrorState";
 import useAxiosCommon from "../../hooks/useAxiosCommon";
-import { Swiper, SwiperSlide } from 'swiper/react';
+import { queryKeys } from "../../utils/queryKeys";
 
 // Import Swiper styles
-import 'swiper/css';
-import 'swiper/css/pagination';
+import "swiper/css";
+import "swiper/css/pagination";
 
 // Import required modules
-import { Autoplay } from 'swiper/modules';
-import { Fade } from 'react-awesome-reveal';
+import { Autoplay } from "swiper/modules";
+import { Swiper, SwiperSlide } from "swiper/react";
 import { Link } from "react-router-dom";
 
 const BestContestCreator = () => {
     const axiosCommon = useAxiosCommon();
-    const { data: topCreators = [], isLoading } = useQuery({
-        queryKey: ['topCreator'],
+    const { data: topCreators = [], isLoading, isError } = useQuery({
+        queryKey: queryKeys.topCreators(),
         queryFn: async () => {
             const { data } = await axiosCommon.get("/topCreators");
             return data;
-        }
+        },
     });
 
     return (
-        <div>
-            <SectionTitle title="Best Contest Creators" subTitle={`Top #${topCreators.length} Creators`} />
+        <section className="bg-base-100 py-16 md:py-20">
+            <SectionTitle title="Best Contest Creators" subTitle={`Top #${topCreators.length} creators`} />
             <Container>
-                {
-                    isLoading ? <div className="flex justify-center items-center min-h-[250px]">
-                        <div className="w-12 h-12 border-4 border-dashed rounded-full animate-spin border-primary"></div>
-                    </div> : <Swiper
+                {isLoading ? (
+                    <Spinner fullScreen={false} />
+                ) : isError ? (
+                    <ErrorState />
+                ) : topCreators.length === 0 ? (
+                    <p className="py-16 text-center font-medium text-base-content/60">
+                        No creators with participants yet — the leaderboard fills up as contests run.
+                    </p>
+                ) : (
+                    <Swiper
                         slidesPerView={1}
                         spaceBetween={30}
-                        pagination={{
-                            clickable: true,
-                        }}
                         breakpoints={{
-                            640: {
-                                slidesPerView: 2,
-                                spaceBetween: 20,
-                            },
-                            1024: {
-                                slidesPerView: 3,
-                                spaceBetween: 30,
-                            },
+                            640: { slidesPerView: 2, spaceBetween: 20 },
+                            1024: { slidesPerView: 3, spaceBetween: 30 },
                         }}
                         modules={[Autoplay]}
-                        loop={true}
-                        autoplay={{
-                            delay: 2500,
-                            disableOnInteraction: false,
-                        }}
-                        className="mySwiper"
+                        loop={topCreators.length > 3}
+                        autoplay={{ delay: 3000, disableOnInteraction: false }}
+                        className="py-2"
                     >
-                        {
-                            topCreators.map(creator => (
-                                <SwiperSlide key={creator._id} className="pb-2 bg-base-100">
-                                    <Fade triggerOnce direction="up">
-                                        <div className="relative group bg-base-100 rounded-lg shadow-md overflow-hidden ">
-                                            <div
-                                                style={{ backgroundImage: `url(${creator?.creatorImg})` }}
-                                                className="w-full h-[250px] bg-cover bg-center transform transition-transform duration-500 group-hover:scale-110"
-                                            >
-                                                <div className="absolute inset-0 bg-black opacity-30 group-hover:opacity-50 transition-opacity duration-300"></div>
-                                            </div>
-                                            <div className="p-6 text-center space-y-3">
-                                                <h2 className="text-2xl font-semibold hover:text-indigo-500 transition-colors duration-300">{creator?.creatorName}</h2>
-                                                <p className="text-sm ">Contest Participant: <span className="font-medium text-indigo-500">{creator?.participation}</span></p>
-                                            </div>
-                                            <Link to={'/allContest'} className="absolute bottom-0 left-0 right-0 bg-indigo-600 text-white text-center py-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                                <p className="font-semibold">Join Their Contests Now</p>
-                                            </Link>
-                                        </div>
-                                    </Fade>
-                                </SwiperSlide>
-                            ))
-                        }
+                        {topCreators.map((creator) => (
+                            <SwiperSlide key={creator._id} className="pb-2">
+                                <div className="group relative overflow-hidden rounded-card bg-base-100 shadow-soft ring-1 ring-base-300 transition-shadow duration-300 hover:shadow-soft-lg">
+                                    <div
+                                        style={creator?.creatorImg ? { backgroundImage: `url(${creator?.creatorImg})` } : undefined}
+                                        className={`h-[230px] w-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110 ${
+                                            creator?.creatorImg ? "" : "bg-gradient-to-br from-primary/30 to-secondary/30"
+                                        }`}
+                                        role="img"
+                                        aria-label={`${creator?.creatorName || "Creator"} avatar`}
+                                    >
+                                        <div aria-hidden="true" className="absolute inset-0 bg-black/30 opacity-70 transition-opacity duration-300 group-hover:opacity-40" />
+                                    </div>
+
+                                    <div className="space-y-1 p-6 pb-8 text-center">
+                                        <h2 className="font-display text-xl font-bold transition-colors duration-300 group-hover:text-primary">
+                                            {creator?.creatorName}
+                                        </h2>
+                                        <p className="text-sm text-base-content/60">
+                                            Participants: <span className="font-bold text-primary">{creator?.participation}</span>
+                                        </p>
+                                    </div>
+
+                                    <Link
+                                        to="/allContest"
+                                        className="absolute inset-x-0 bottom-0 block translate-y-full bg-primary py-3 text-center text-sm font-semibold text-primary-content transition-transform duration-300 group-hover:translate-y-0"
+                                    >
+                                        Join Their Contests Now
+                                    </Link>
+                                </div>
+                            </SwiperSlide>
+                        ))}
                     </Swiper>
-                }
+                )}
             </Container>
-        </div>
+        </section>
     );
 };
 

@@ -1,45 +1,45 @@
-/* eslint-disable react/no-unescaped-entities */
-import { Fade } from 'react-awesome-reveal';
 import Container from "../../components/shared/Container";
 import SectionTitle from "../../components/shared/SectionTitle";
-import Join from '../../assets/team.png';
-import Prepare from '../../assets/people.png';
-import Trophy from '../../assets/trophy.png';
+
+const STEPS = [
+    {
+        icon: "🎯",
+        title: "Join a Contest",
+        text: "Browse through a wide selection of contests that match your skills, interests, and goals. Select one that suits you, and sign up to participate!",
+    },
+    {
+        icon: "📚",
+        title: "Prepare for Success",
+        text: "Make use of our comprehensive resources, expert-curated study plans, and practice tests to fully prepare yourself. Build your skills and increase your chances of winning!",
+    },
+    {
+        icon: "🏆",
+        title: "Participate & Win",
+        text: "Submit your entry and engage in friendly competition with other contestants. Perform your best and stand a chance to win amazing prizes, recognition, and more!",
+    },
+];
 
 const HowItWorks = () => {
     return (
-        <section className="bg-stage-100">
+        <section className="bg-base-200 py-16 md:py-20">
             <SectionTitle title="How It Works" subTitle="Follow these steps to get started" />
             <Container>
-                <div className="mx-auto text-center">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-16 items-center justify-center">
-                        {/* Step 1: Join a Contest */}
-                        <Fade left delay={200}>
-                            <div className="flex flex-col items-center p-8 bg-base-100  rounded-xl shadow-xl hover:shadow-2xl transition-shadow duration-300 transform hover:scale-105 border ">
-                                <img className="w-24 h-24 object-contain mb-6" src={Join} alt="Join Contest" />
-                                <h3 className="text-2xl font-semibold mb-4">Step 1: Join a Contest</h3>
-                                <p className=" text-base mb-4">Browse through a wide selection of contests that match your skills, interests, and goals. Select one that suits you, and sign up to participate!</p>
+                <div className="grid grid-cols-1 gap-6 pt-6 md:grid-cols-3 md:gap-8">
+                    {STEPS.map((step, index) => (
+                        <article
+                            key={step.title}
+                            className="relative rounded-card bg-base-100 p-8 pt-10 text-center shadow-soft ring-1 ring-base-300 transition-transform duration-300 hover:-translate-y-1"
+                        >
+                            <span className="absolute -top-4 left-1/2 grid h-8 w-8 -translate-x-1/2 place-items-center rounded-full bg-gradient-to-r from-primary to-secondary text-sm font-extrabold text-white shadow-soft">
+                                {index + 1}
+                            </span>
+                            <div aria-hidden="true" className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-primary/10 text-3xl">
+                                {step.icon}
                             </div>
-                        </Fade>
-
-                        {/* Step 2: Prepare */}
-                        <Fade left delay={400}>
-                            <div className="flex flex-col items-center p-8 bg-base-100  rounded-xl shadow-xl hover:shadow-2xl transition-shadow duration-300 transform hover:scale-105 border ">
-                                <img className="w-24 h-24 object-contain mb-6" src={Prepare} alt="Prepare" />
-                                <h3 className="text-2xl font-semibold mb-4">Step 2: Prepare for Success</h3>
-                                <p className=" text-base mb-4">Make use of our comprehensive resources, expert-curated study plans, and practice tests to fully prepare yourself. Build your skills and increase your chances of winning!</p>
-                            </div>
-                        </Fade>
-
-                        {/* Step 3: Participate & Win */}
-                        <Fade left delay={600}>
-                            <div className="flex flex-col items-center p-8 bg-base-100  rounded-xl shadow-xl hover:shadow-2xl transition-shadow duration-300 transform hover:scale-105 border ">
-                                <img className="w-24 h-24 object-contain mb-6" src={Trophy} alt="Win" />
-                                <h3 className="text-2xl font-semibold mb-4">Step 3: Participate & Win</h3>
-                                <p className=" text-base mb-4">Submit your entry and engage in friendly competition with other contestants. Perform your best and stand a chance to win amazing prizes, recognition, and more!</p>
-                            </div>
-                        </Fade>
-                    </div>
+                            <h3 className="mt-5 font-display text-lg font-bold md:text-xl">{`Step ${index + 1}: ${step.title}`}</h3>
+                            <p className="mt-3 text-sm leading-relaxed text-base-content/70 md:text-base">{step.text}</p>
+                        </article>
+                    ))}
                 </div>
             </Container>
         </section>

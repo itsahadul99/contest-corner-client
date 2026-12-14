@@ -5,8 +5,8 @@ import MenuItem from './MenuItem'
 const UserMenu = () => {
   return (
     <>
-      <MenuItem icon={FaUserCheck} label='My Participated Contest' address='myContest'/>
-      <MenuItem icon={FaTrophy} label='My Winning Contest Page' address='myWinningContest'/>
+      <MenuItem icon={FaUserCheck} label='Participated Contests' address='myContest'/>
+      <MenuItem icon={FaTrophy} label='My Wins' address='myWinningContest'/>
       <MenuItem icon={FcSettings} label='My Profile' address='profile'/>
     </>
   )

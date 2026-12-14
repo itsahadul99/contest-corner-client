@@ -1,8 +1,104 @@
-@import url('https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400&family=Sora:wght@400;600;700;800&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body{
-  font-family: "Lato", sans-serif;
+/* ---------------------------------------------------------------------------
+   Base layer — every surface derives from the active daisyUI theme variables
+   (--b1 / --b2 / --bc / --p / --s ...), set on <html> by daisyUI + the inline
+   script in index.html. Nothing here pins a light-only color.
+--------------------------------------------------------------------------- */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: "Lato", ui-sans-serif, system-ui, sans-serif;
+    background-color: var(--b1, #ffffff);
+    color: var(--bc, #17171e);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: "Sora", "Lato", ui-sans-serif, system-ui, sans-serif;
+  }
+
+  ::selection {
+    background-color: var(--p, #6366f1);
+    color: var(--pc, #ffffff);
+  }
+
+  /* Visible focus for keyboard users on every theme. */
+  :focus-visible {
+    outline: 2px solid var(--p, #6366f1);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
+/* Subtle branded scrollbar (WebKit). */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--b2, #f4f4fa);
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--p, #6366f1) 45%, transparent);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--p, #6366f1) 70%, transparent);
+}
+
+/* ---------------------------------------------------------------------------
+   Legacy color shim.
+   The codebase historically used light-only utilities (bg-white, bg-gray-*,
+   text-gray-*, bg-indigo-*, …) which ignored the theme and broke dark mode.
+   Rather than rewrite every occurrence, remap those utilities onto the active
+   daisyUI theme variables. Pages already using tokens are unaffected — these
+   selectors only fire for the legacy class names still in the markup.
+   (Declared after @tailwind utilities so these win the cascade.)
+--------------------------------------------------------------------------- */
+@layer utilities {
+  /* Surfaces */
+  .bg-white { background-color: var(--b1, #ffffff); }
+  .bg-gray-50,
+  .bg-gray-100 { background-color: var(--b2, #f4f4fa); }
+  .bg-gray-200,
+  .bg-gray-300 { background-color: var(--b3, #e7e7f1); }
+  .bg-gray-400 { background-color: color-mix(in srgb, var(--bc, #17171e) 30%, transparent); }
+  .bg-gray-700,
+  .bg-gray-800 { background-color: var(--bc, #17171e); }
+  .bg-indigo-100 { background-color: color-mix(in srgb, var(--p, #6366f1) 12%, transparent); }
+  .bg-indigo-500,
+  .bg-indigo-600 { background-color: var(--p, #6366f1); }
+
+  /* Text */
+  .text-black,
+  .text-gray-900,
+  .text-gray-800 { color: var(--bc, #17171e); }
+  .text-gray-700 { color: color-mix(in srgb, var(--bc, #17171e) 82%, transparent); }
+  .text-gray-600 { color: color-mix(in srgb, var(--bc, #17171e) 70%, transparent); }
+  .text-gray-500 { color: color-mix(in srgb, var(--bc, #17171e) 60%, transparent); }
+  .text-gray-400 { color: color-mix(in srgb, var(--bc, #17171e) 50%, transparent); }
+  .text-indigo-500,
+  .text-indigo-600,
+  .text-indigo-800 { color: var(--p, #6366f1); }
+
+  /* Borders */
+  .border-gray-100,
+  .border-gray-300 { border-color: var(--b3, #e7e7f1); }
+
+  /* Hovers (only the light gray ones need remapping) */
+  .hover\:bg-gray-100:hover,
+  .hover\:bg-gray-200:hover { background-color: var(--b3, #e7e7f1); }
+  .hover\:bg-gray-300:hover { background-color: var(--b3, #e7e7f1); }
+  .hover\:bg-gray-700:hover,
+  .hover\:bg-gray-800:hover { background-color: color-mix(in srgb, var(--bc, #17171e) 88%, transparent); }
+  .focus\:bg-gray-200:focus { background-color: var(--b3, #e7e7f1); }
 }

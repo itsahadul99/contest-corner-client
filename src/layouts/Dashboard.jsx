@@ -4,15 +4,13 @@ import Container from "../components/shared/Container";
 
 const Dashboard = () => {
     return (
-        <div className='relative min-h-screen md:flex'>
+        <div className='min-h-screen lg:pl-64 bg-base-100'>
             <Sidebar />
-            <div className='flex-1 lg:ml-64 bg-white'>
-                <div>
-                    <Container>
-                        <Outlet />
-                    </Container>
-                </div>
-            </div>
+            <main className='min-h-screen'>
+                <Container>
+                    <Outlet />
+                </Container>
+            </main>
         </div>
     );
 };

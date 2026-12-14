@@ -47,7 +47,7 @@ const router = createBrowserRouter([
             {
                 path: '/payment/:id',
                 loader: ({ params }) => fetch(`${import.meta.env.VITE_API_URL}/payment/${params.id}`),
-                element: <Payment />
+                element: <PrivateRoute><Payment /></PrivateRoute>
             },
             {
                 path: '/leaderBoard',
@@ -83,12 +83,10 @@ const router = createBrowserRouter([
             },
             {
                 path: 'editContest/:id',
-                loader: ({ params }) => fetch(`${import.meta.env.VITE_API_URL}/editContest/${params.id}`),
                 element: <CreatorRoute><EditContest /></CreatorRoute>
             },
             {
                 path: 'contestSubmitDetails/:id',
-                loader: ({ params }) => fetch(`${import.meta.env.VITE_API_URL}/contestSubmitDetails/${params.id}`),
                 element: <CreatorRoute><ContestSubmitDetails /></CreatorRoute>
             },
             // Admin path
