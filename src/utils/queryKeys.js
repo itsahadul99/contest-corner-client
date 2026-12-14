@@ -45,4 +45,5 @@ export const queryKeys = {
   contestSubmissions: id => ['contestSubmissions', id],
   winningContests: email => ['winningContest', email],
   payouts: status => ['payouts', status || 'all'],
+  notifications: (email, scope = 'recent') => ['notifications', email, scope],
 }

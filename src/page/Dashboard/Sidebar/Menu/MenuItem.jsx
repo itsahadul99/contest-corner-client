@@ -2,7 +2,7 @@
 import { NavLink } from 'react-router-dom'
 
 // Active item = inverted ink block with a vermilion marker.
-const MenuItem = ({ label, address, icon: Icon }) => {
+const MenuItem = ({ label, address, icon: Icon, badge }) => {
   return (
     <NavLink
       to={address}
@@ -19,6 +19,7 @@ const MenuItem = ({ label, address, icon: Icon }) => {
         <>
           <Icon className='size-4 shrink-0' aria-hidden="true" />
           <span className='flex-1'>{label}</span>
+          {badge > 0 && <span className='label-mono border-[1.5px] border-current px-1.5 text-[0.65rem] leading-4'>{badge > 9 ? '9+' : badge}</span>}
           {isActive && <span className='h-2 w-2 bg-primary' aria-hidden="true" />}
         </>
       )}

@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import useRole from '../../../hooks/useRole'
 import DashboardMenu from './Menu/DashboardMenu'
 import useAuth from '../../../hooks/useAuth'
+import NotificationBell from '../../../components/NotificationBell'
 
 const Wordmark = ({ className = '' }) => (
     <Link to='/' className={`font-display text-2xl font-semibold tracking-tight ${className}`}>
@@ -30,6 +31,7 @@ const Sidebar = () => {
             {/* Small screen top bar */}
             <div className='flex items-center justify-between border-b-[1.5px] border-base-content bg-base-100 lg:hidden'>
                 <Wordmark className='px-4 py-3' />
+                <div className='ml-auto mr-3'><NotificationBell /></div>
                 <button
                     onClick={() => setOpen(!isOpen)}
                     aria-label={isOpen ? 'Close menu' : 'Open menu'}

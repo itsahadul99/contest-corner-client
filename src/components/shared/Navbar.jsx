@@ -3,6 +3,7 @@ import { Link, NavLink } from "react-router-dom";
 import toast from "react-hot-toast";
 import { AuthContext } from "../../providers/AuthProvider";
 import Spinner from "./Spinner";
+import NotificationBell from "../NotificationBell";
 
 const NAV = [
     { to: '/', label: 'Home', end: true },
@@ -53,6 +54,8 @@ const Navbar = () => {
                     >
                         {theme === 'dark' ? 'Light' : 'Dark'}
                     </button>
+
+                    {user && <NotificationBell />}
 
                     {user ? (
                         <div className="relative">

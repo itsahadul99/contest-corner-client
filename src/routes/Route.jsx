@@ -25,6 +25,7 @@ import MyWinningContext from "../page/Dashboard/NormalUser/MyWinningContext";
 import LeaderBoard from "../page/LeaderBoard";
 import SavedContests from "../page/Dashboard/SavedContests";
 import Payments from "../page/Dashboard/Payments";
+import Notifications from "../page/Dashboard/Notifications";
 import Payouts from "../page/Dashboard/Admin/Payouts";
 import Preparation from "../page/Preparation/Preparation";
 
@@ -100,6 +101,10 @@ const router = createBrowserRouter([
             {
                 path: 'manageContest',
                 element: <AdminRoute><ManageContests /></AdminRoute>
+            },
+            {
+                path: 'notifications',
+                element: <Notifications />
             },
             {
                 path: 'payments',
