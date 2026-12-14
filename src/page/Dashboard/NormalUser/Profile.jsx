@@ -36,12 +36,15 @@ const Profile = () => {
             await updateUserProfile(name, img_url);
             const updateInfo = { address, name, img_url };
             const { data } = await axiosSecure.put(`/user/update/${encodeURIComponent(user?.email)}`, updateInfo);
-            if (data.modifiedCount > 0) {
+            // matchedCount: the row was found and saved, even if values were unchanged.
+            if (data.matchedCount > 0) {
                 queryClient.invalidateQueries({ queryKey: queryKeys.user(user?.email) });
                 form.reset();
                 setImageText("Upload Image");
                 setImagePreview(undefined);
-                toast.success("Successfully updated !!");
+                toast.success("Profile updated");
+            } else {
+                toast.error("Could not find your account to update");
             }
         } catch (error) {
             toast.error(error?.response?.data?.message || error?.message);

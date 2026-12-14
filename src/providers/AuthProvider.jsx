@@ -22,6 +22,9 @@ const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null)
   const axiosCommon = useAxiosCommon()
   const [loading, setLoading] = useState(true)
+  // Firebase mutates currentUser in place on profile updates, so React sees no
+  // change. Bumping this re-renders every consumer with the fresh name/photo.
+  const [, setProfileVersion] = useState(0)
 
   // Server session (user row + JWT) per Firebase uid. Shared by the auth
   // listener and the sign-in helpers so a redirect only happens AFTER the
@@ -74,11 +77,12 @@ const AuthProvider = ({ children }) => {
     return signOut(auth)
   }
 
-  const updateUserProfile = (name, photo) => {
-    return updateProfile(auth.currentUser, {
+  const updateUserProfile = async (name, photo) => {
+    await updateProfile(auth.currentUser, {
       displayName: name,
       photoURL: photo,
     })
+    setProfileVersion(v => v + 1)
   }
   const saveUser = async user => {
     const userInfo = {
