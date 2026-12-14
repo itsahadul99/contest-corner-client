@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import DropdownMenu from "../../../components/DropdownMenu";
 import Spinner from "../../../components/shared/Spinner";
 import toast from "react-hot-toast";
@@ -16,6 +16,7 @@ const ROLES = ["all", "admin", "creator", "user"];
 
 const ManageUsers = () => {
     const axiosSecure = useAxiosSecure();
+    const queryClient = useQueryClient();
     const [search, setSearch] = useState("");
     const [roleFilter, setRoleFilter] = useState("all");
     const { data: users = [], refetch, isLoading, isError } = useQuery({
@@ -52,6 +53,21 @@ const ManageUsers = () => {
         }
     };
 
+    const applications = users.filter((u) => u?.creatorRequest?.status === "pending");
+
+    const decide = async (user, approve) => {
+        try {
+            if (approve) await axiosSecure.patch(`/user/update/${encodeURIComponent(user.email)}`, { role: "creator" });
+            else await axiosSecure.patch(`/creator-request/${encodeURIComponent(user.email)}/reject`);
+            toast.success(approve ? `${user.name || user.email} is now a creator` : "Application declined");
+            refetch();
+            queryClient.invalidateQueries({ queryKey: queryKeys.role() });
+            queryClient.invalidateQueries({ queryKey: ["stats"] });
+        } catch (err) {
+            toast.error(err?.response?.data?.message || "Could not update the application");
+        }
+    };
+
     const q = search.trim().toLowerCase();
     const visible = users.filter((u) =>
         (roleFilter === "all" || (u?.role || "user") === roleFilter) &&
@@ -78,6 +94,27 @@ const ManageUsers = () => {
                 </p>
             ) : (
                 <>
+                    {applications.length > 0 && (
+                        <section className="mb-8 border-[1.5px] border-base-content" aria-label="Creator applications">
+                            <p className="label-mono border-b-[1.5px] border-base-content bg-primary px-4 py-2 text-primary-content">
+                                {applications.length} creator application{applications.length > 1 ? "s" : ""} waiting
+                            </p>
+                            <ul>
+                                {applications.map((u) => (
+                                    <li key={u._id} className="flex flex-wrap items-center justify-between gap-3 border-b border-base-content px-4 py-3 last:border-b-0">
+                                        <div className="min-w-0">
+                                            <p className="font-semibold">{u.name || u.email} <span className="text-base-content/70 font-normal">· {u.email}</span></p>
+                                            {u.creatorRequest?.note && <p className="mt-0.5 text-sm text-base-content/80">“{u.creatorRequest.note}”</p>}
+                                        </div>
+                                        <div className="flex gap-2">
+                                            <button onClick={() => decide(u, true)} className="btn btn-primary btn-xs">Approve</button>
+                                            <button onClick={() => decide(u, false)} className="btn btn-outline btn-xs">Decline</button>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+                    )}
                     <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
                         <div className="w-full sm:max-w-xs">
                             <label htmlFor="user-search" className="label-mono mb-1.5 block text-base-content/80">Search</label>

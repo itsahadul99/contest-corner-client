@@ -3,9 +3,7 @@ import { useEffect, useState } from 'react'
 import { AiOutlineBars, AiOutlineClose } from 'react-icons/ai'
 import { Link } from 'react-router-dom'
 import useRole from '../../../hooks/useRole'
-import UserMenu from './Menu/UserMenu'
-import CreatorMenu from './Menu/CreatorMenu'
-import AdminMenu from './Menu/AdminMenu'
+import DashboardMenu from './Menu/DashboardMenu'
 import useAuth from '../../../hooks/useAuth'
 
 const Wordmark = ({ className = '' }) => (
@@ -67,9 +65,7 @@ const Sidebar = () => {
 
                 {/* Nav */}
                 <nav className='flex-1 overflow-y-auto px-2 py-5' aria-label='Dashboard' onClick={() => setOpen(false)}>
-                    {role === 'user' && <UserMenu />}
-                    {role === 'creator' && <CreatorMenu />}
-                    {role === 'admin' && <AdminMenu />}
+                        {role && <DashboardMenu role={role} />}
                 </nav>
 
                 <div className='border-t-[1.5px] border-base-content px-4 py-3'>

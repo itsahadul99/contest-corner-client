@@ -37,7 +37,7 @@ const AuthProvider = ({ children }) => {
       const p = (async () => {
         try {
           await saveUser(fbUser)
-          const { data } = await axiosCommon.post('/jwt', { email: fbUser.email }, { timeout: 10000 })
+          const { data } = await axiosCommon.post('/jwt', { idToken: await fbUser.getIdToken() }, { timeout: 10000 })
           if (data?.token) localStorage.setItem('access-token', data.token)
         } catch {
           localStorage.removeItem('access-token')
@@ -92,7 +92,8 @@ const AuthProvider = ({ children }) => {
       status: 'unblocked',
       img: user?.photoURL || '',
     }
-    const { data } = await axios.put(`${import.meta.env.VITE_API_URL}/user`, userInfo, { timeout: 10000 })
+    const idToken = await user.getIdToken()
+    const { data } = await axios.put(`${import.meta.env.VITE_API_URL}/user`, { ...userInfo, idToken }, { timeout: 10000 })
     return data
   }
   // onAuthStateChange

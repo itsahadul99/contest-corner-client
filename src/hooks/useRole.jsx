@@ -18,7 +18,8 @@ const useRole = () => {
     })
     const role = data?.role
     const status = data?.status
-    return { role, status, isLoading }
+    const creatorRequest = data?.creatorRequest
+    return { role, status, creatorRequest, isLoading }
 };
 
 export default useRole;
