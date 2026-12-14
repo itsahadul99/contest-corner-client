@@ -12,6 +12,7 @@ import useRole from "../../../hooks/useRole";
 import DashboardHelmet from "../../../components/DashboardHelmet";
 import Spinner from "../../../components/shared/Spinner";
 import { queryKeys } from "../../../utils/queryKeys";
+import { phaseOf } from "../../../utils/contest";
 
 const EditContest = () => {
     const { id } = useParams()
@@ -47,6 +48,7 @@ const EditContest = () => {
         e.preventDefault()
         setLoading(true)
         const form = e.target;
+        const sendForReview = e.nativeEvent.submitter?.value === 'review'
         const nextErrors = {}
         if (!(parseFloat(form.price.value) > 0)) nextErrors.price = 'Prize amount must be greater than 0'
         if (parseFloat(form.entryFee.value) < 0) nextErrors.entryFee = 'Entry fee cannot be negative'
@@ -62,6 +64,7 @@ const EditContest = () => {
             entryFee: parseFloat(form.entryFee.value),
             description: form.description.value.trim(),
             deadline: startDate.toISOString(),
+            ...(sendForReview ? { submitForReview: true } : {}),
             taskSubmited: form.taskSubmitted.value.trim(),
             // Status is owned by the admin (server ignores creator status
             // changes): an approved contest stays live after an edit.
@@ -109,10 +112,27 @@ const EditContest = () => {
         )
     }
 
+    const phase = phaseOf(contest)
+    const locked = (contest?.participation || 0) > 0
+
     return (
         <div>
             <DashboardHelmet title="Edit Contest" />
-            <DashHeader eyebrow="Creator" title="Edit contest" subtitle="Update the details below. Changes save immediately." />
+            <DashHeader eyebrow="Creator" title="Edit contest" subtitle={phase === 'rejected' ? "Fix the points below, then resubmit for review." : phase === 'draft' ? "Finish the details, then submit it for review." : "Update the details below. Changes save immediately."} />
+
+            {phase === 'rejected' && (
+                <div className="mb-8 border-[1.5px] border-error border-l-8 p-5" role="alert">
+                    <p className="label-mono text-error">Rejected by admin</p>
+                    <p className="mt-1 font-medium">{contest.rejectionReason || 'No reason was given.'}</p>
+                    <p className="mt-2 text-sm text-base-content/80">Saving your changes sends the contest back to review.</p>
+                </div>
+            )}
+            {locked && (
+                <p className="mb-8 border-[1.5px] border-base-content p-4 text-sm">
+                    <span className="label-mono mr-2 text-primary">Locked terms</span>
+                    {contest.participation} {contest.participation === 1 ? 'person has' : 'people have'} entered, so the prize and entry fee can&rsquo;t change and the deadline can only move later.
+                </p>
+            )}
 
             <form onSubmit={handleSubmit}>
                 <ContestFields
@@ -123,10 +143,14 @@ const EditContest = () => {
                     imagePreview={imagePreview}
                     onImageChange={handleImageChange}
                     errors={errors}
+                    lockTerms={locked}
                 />
-                <div className="mt-8 flex justify-end border-t-[1.5px] border-base-content pt-6">
-                    <button disabled={loading} type="submit" className="btn btn-primary min-w-48 disabled:cursor-not-allowed">
-                        {loading ? <><TbFidgetSpinner className="animate-spin" /> Saving…</> : "Save changes"}
+                <div className="mt-8 flex flex-wrap justify-end gap-3 border-t-[1.5px] border-base-content pt-6">
+                    {phase === 'draft' && (
+                        <button disabled={loading} type="submit" value="review" className="btn btn-outline min-w-48 disabled:cursor-not-allowed">Save &amp; submit for review</button>
+                    )}
+                    <button disabled={loading} type="submit" value="save" className="btn btn-primary min-w-48 disabled:cursor-not-allowed">
+                        {loading ? <><TbFidgetSpinner className="animate-spin" /> Saving…</> : phase === 'rejected' ? "Save & resubmit" : phase === 'draft' ? "Save draft" : "Save changes"}
                     </button>
                 </div>
             </form>

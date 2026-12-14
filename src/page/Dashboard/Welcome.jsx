@@ -131,6 +131,18 @@ const Welcome = () => {
                                         <span className="label-mono">Review →</span>
                                     </Link>
                                 )}
+                                {stats.rejected > 0 && (
+                                    <Link to="/dashboard/myCreated" className="mt-4 flex items-center justify-between gap-3 border-[1.5px] border-error p-4">
+                                        <span className="font-semibold">{stats.rejected} contest{stats.rejected > 1 ? 's were' : ' was'} rejected. Read the feedback and resubmit.</span>
+                                        <span className="label-mono text-error">Fix →</span>
+                                    </Link>
+                                )}
+                                {stats.drafts > 0 && (
+                                    <Link to="/dashboard/myCreated" className="mt-4 flex items-center justify-between gap-3 border-[1.5px] border-base-content p-4">
+                                        <span className="font-semibold">{stats.drafts} draft{stats.drafts > 1 ? 's' : ''} not yet submitted</span>
+                                        <span className="label-mono">Finish →</span>
+                                    </Link>
+                                )}
                                 {stats.top?.length > 0 && (
                                     <ol className="mt-6 border-t-[1.5px] border-base-content">
                                         {stats.top.map((c, i) => (

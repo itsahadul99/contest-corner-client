@@ -17,7 +17,7 @@ const Label = ({ htmlFor, children }) => (
 const Err = ({ id, msg }) => (msg ? <p id={id} role="alert" className="mt-1 text-sm font-medium text-error">{msg}</p> : null);
 
 // Shared form body for AddContest / EditContest (editorial form layout).
-const ContestFields = ({ contest, startDate, setStartDate, imageText, imagePreview, onImageChange, imageRequired, errors = {} }) => {
+const ContestFields = ({ contest, startDate, setStartDate, imageText, imagePreview, onImageChange, imageRequired, errors = {}, lockTerms = false, requireAll = true }) => {
     const preview = imagePreview || contest?.img;
     return (
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
@@ -37,7 +37,7 @@ const ContestFields = ({ contest, startDate, setStartDate, imageText, imagePrevi
                 <div>
                     <Label htmlFor="deadline-picker">Submission deadline</Label>
                     <div id="deadline-picker" className="border-[1.5px] border-base-content bg-base-100 p-2 [&_.react-datepicker]:w-full [&_.react-datepicker]:border-none [&_.react-datepicker]:bg-transparent">
-                        <DatePicker selected={startDate} onChange={(d) => setStartDate(d)} inline minDate={new Date()} />
+                        <DatePicker selected={startDate} onChange={(d) => setStartDate(d)} inline minDate={lockTerms && contest?.deadline ? new Date(contest.deadline) : new Date()} />
                     </div>
                     <p className="mt-1.5 text-sm text-base-content/75">Pick a future date.</p>
                 </div>
@@ -66,13 +66,14 @@ const ContestFields = ({ contest, startDate, setStartDate, imageText, imagePrevi
                 <div className="grid grid-cols-2 gap-4">
                     <div>
                         <Label htmlFor="price">Prize ($)</Label>
-                        <input min={1} step="0.01" className="input w-full" name="price" id="price" type="number" placeholder="e.g. 100" defaultValue={contest?.prize} required aria-invalid={!!errors.price} aria-describedby="price-err" />
+                        <input min={1} step="0.01" className="input w-full" name="price" id="price" type="number" placeholder="e.g. 100" defaultValue={contest?.prize} required={requireAll} readOnly={lockTerms} aria-invalid={!!errors.price} aria-describedby="price-err" />
                         <Err id="price-err" msg={errors.price} />
                     </div>
                     <div>
                         <Label htmlFor="entryFee">Entry fee ($)</Label>
-                        <input min={0} step="0.01" className="input w-full" name="entryFee" id="entryFee" type="number" placeholder="0 is free" defaultValue={contest?.entryFee} required aria-invalid={!!errors.entryFee} aria-describedby="fee-err" />
+                        <input min={0} step="0.01" className="input w-full" name="entryFee" id="entryFee" type="number" placeholder="0 is free" defaultValue={contest?.entryFee} required={requireAll} readOnly={lockTerms} aria-invalid={!!errors.entryFee} aria-describedby="fee-err" />
                         <Err id="fee-err" msg={errors.entryFee} />
+                        {lockTerms && <p className="label-mono mt-1 text-base-content/75">Locked: people have entered</p>}
                     </div>
                 </div>
 

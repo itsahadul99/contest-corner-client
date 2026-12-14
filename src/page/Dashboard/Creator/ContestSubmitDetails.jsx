@@ -9,7 +9,7 @@ import Spinner from "../../../components/shared/Spinner";
 import ErrorState from "../../../components/shared/ErrorState";
 import DashHeader from "../../../components/shared/DashHeader";
 import StatusTag from "../../../components/shared/StatusTag";
-import { money } from "../../../utils/contest";
+import { money, formatDate, phaseOf } from "../../../utils/contest";
 
 const ContestSubmitDetails = () => {
     const { id } = useParams();
@@ -40,7 +40,7 @@ const ContestSubmitDetails = () => {
         },
     });
 
-    const handleDeclareWin = async (submissionId, email, name, image) => {
+    const handleDeclareWin = async (submissionId, email, name) => {
         // Declaring a winner is final, so confirm first.
         const { isConfirmed } = await Swal.fire({
             title: "Declare this winner?",
@@ -53,12 +53,8 @@ const ContestSubmitDetails = () => {
         });
         if (!isConfirmed) return;
         try {
-            await mutateAsync({
-                submissionId,
-                winnerEmail: email,
-                winnerName: name,
-                winnerImg: image || "",
-            });
+            // The server takes the winner from the submission itself.
+            await mutateAsync({ submissionId });
         } catch (error) {
             toast.error(error?.response?.data?.message || error?.message || "Could not declare the winner");
         }
@@ -78,6 +74,7 @@ const ContestSubmitDetails = () => {
     const contest = data?.contest;
     const submissions = data?.submissions || [];
     const alreadyDeclared = contest?.contestResult === "Declared Winner";
+    const canDeclare = phaseOf(contest) === "closed";
 
     return (
         <div>
@@ -98,7 +95,14 @@ const ContestSubmitDetails = () => {
                         {contest?.winnerName} ({contest?.winnerEmail})
                     </p>
                 ) : (
-                    <button onClick={() => refetch()} className="btn btn-outline btn-sm">Refresh</button>
+                    <>
+                        <button onClick={() => refetch()} className="btn btn-outline btn-sm">Refresh</button>
+                        {!canDeclare && (
+                            <p className="label-mono text-base-content/80">
+                                Winner can be declared after the deadline{contest?.deadline ? ` (${formatDate(contest.deadline)})` : ""}
+                            </p>
+                        )}
+                    </>
                 )}
             </div>
 
@@ -131,9 +135,9 @@ const ContestSubmitDetails = () => {
                             {!item?.winnerEmail && (
                                 <div className="mt-4 flex justify-end">
                                     <button
-                                        disabled={isPending || alreadyDeclared}
+                                        disabled={isPending || alreadyDeclared || !canDeclare}
                                         onClick={() =>
-                                            handleDeclareWin(item?._id, item?.participantEmail, item?.participantName, item?.participantImg)
+                                            handleDeclareWin(item?._id, item?.participantEmail, item?.participantName)
                                         }
                                         className="btn btn-primary btn-sm disabled:cursor-not-allowed disabled:opacity-40"
                                     >

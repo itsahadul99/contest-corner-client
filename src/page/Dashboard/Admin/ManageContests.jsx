@@ -1,68 +1,91 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import Swal from "sweetalert2";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import useContests from "../../../hooks/useContests";
-import CommentModal from "../../../components/CommentModal";
 import { queryKeys } from "../../../utils/queryKeys";
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { PHASES, phaseOf, money, formatDate } from "../../../utils/contest";
 import DashboardHelmet from "../../../components/DashboardHelmet";
 import Spinner from "../../../components/shared/Spinner";
 import ErrorState from "../../../components/shared/ErrorState";
 import DashHeader from "../../../components/shared/DashHeader";
 import StatusTag from "../../../components/shared/StatusTag";
 
-const STATUS_TONE = { Accepted: "solid", Pending: "warn", Rejected: "error" };
-const TABS = ["All", "Pending", "Accepted", "Rejected"];
+const TABS = [
+    { key: "all", label: "All" },
+    { key: "review", label: "To review" },
+    { key: "live", label: "Live" },
+    { key: "closed", label: "Closed" },
+    { key: "completed", label: "Completed" },
+    { key: "rejected", label: "Rejected" },
+];
 
 const ManageContests = () => {
-    const [contests, isLoading, refetch, isError] = useContests();
+    const [all, isLoading, refetch, isError] = useContests();
     const axiosSecure = useAxiosSecure();
     const queryClient = useQueryClient();
-    const [isOpen, setIsOpen] = useState(false);
-    const [commentId, setCommentId] = useState();
-    const [tab, setTab] = useState("All");
+    const [tab, setTab] = useState("review");
     const [search, setSearch] = useState("");
 
-    // Approving/deleting a contest changes what the public accepted grids show
-    // and what the "top contests" picks are, so refresh those caches too.
+    // Drafts belong to their creator until they are submitted for review.
+    const contests = all.filter((c) => phaseOf(c) !== "draft");
+
     const syncPublicLists = () => {
         queryClient.invalidateQueries({ queryKey: queryKeys.contests.root });
         queryClient.invalidateQueries({ queryKey: queryKeys.popularContests() });
         queryClient.invalidateQueries({ queryKey: queryKeys.latestWinner() });
+        queryClient.invalidateQueries({ queryKey: ["stats"] });
     };
 
-    const handleConfirm = async (id) => {
+    const update = async (id, body, okMessage) => {
         try {
-            const { data } = await axiosSecure.patch(`/contests/update/${id}`, { status: "Accepted" });
-            if (data.modifiedCount > 0) {
-                refetch();
-                syncPublicLists();
-                toast.success("Approved this contest successfully");
-            }
+            await axiosSecure.patch(`/contests/update/${id}`, body);
+            refetch();
+            syncPublicLists();
+            toast.success(okMessage);
         } catch (err) {
-            toast.error(err?.response?.data?.message || "Could not approve the contest");
+            toast.error(err?.response?.data?.message || "Could not update the contest");
         }
     };
 
-    const handleDelete = (id) => {
+    const handleApprove = (c) => update(c._id, { status: "Accepted" }, "Contest approved and live");
+
+    // Rejecting needs a reason the creator can act on.
+    const handleReject = async (c) => {
+        const { value, isConfirmed } = await Swal.fire({
+            title: "Reject this contest?",
+            text: `Tell ${c.creatorName || "the creator"} what to fix. They can edit and resubmit.`,
+            input: "textarea",
+            inputPlaceholder: "e.g. The task description is too vague to judge entries fairly.",
+            inputAttributes: { maxlength: 500, "aria-label": "Reason for rejection" },
+            showCancelButton: true,
+            confirmButtonText: "Reject",
+            confirmButtonColor: "var(--accent-red)",
+            cancelButtonColor: "var(--ink)",
+            inputValidator: (v) => (!v || v.trim().length < 10 ? "Please write at least 10 characters." : undefined),
+        });
+        if (isConfirmed) update(c._id, { status: "Rejected", rejectionReason: value.trim() }, "Contest rejected");
+    };
+
+    const handleDelete = (c) => {
         Swal.fire({
-            title: "Are you sure?",
+            title: "Delete this contest?",
             text: "This permanently removes the contest and cannot be undone.",
             icon: "warning",
             showCancelButton: true,
             confirmButtonColor: "var(--accent-red)",
             cancelButtonColor: "var(--ink)",
-            confirmButtonText: "Yes, delete it!",
+            confirmButtonText: "Yes, delete it",
         }).then(async (result) => {
             if (!result.isConfirmed) return;
             try {
-                const { data } = await axiosSecure.delete(`/contests/delete/${id}`);
+                const { data } = await axiosSecure.delete(`/contests/delete/${c._id}`);
                 if (data.deletedCount) {
                     refetch();
                     syncPublicLists();
-                    Swal.fire({ title: "Deleted!", text: "The contest has been deleted.", icon: "success" });
+                    toast.success("Contest deleted");
                 }
             } catch (err) {
                 toast.error(err?.response?.data?.message || "Could not delete the contest");
@@ -70,12 +93,13 @@ const ManageContests = () => {
         });
     };
 
-    const countOf = (t) => (t === "All" ? contests.length : contests.filter((c) => c?.status === t).length);
+    const countOf = (k) => (k === "all" ? contests.length : contests.filter((c) => phaseOf(c) === k).length);
     const q = search.trim().toLowerCase();
     const visible = contests.filter((c) =>
-        (tab === "All" || c?.status === tab) &&
+        (tab === "all" || phaseOf(c) === tab) &&
         (!q || `${c?.contestName || ""} ${c?.creatorEmail || ""}`.toLowerCase().includes(q))
     );
+    const toReview = countOf("review");
 
     return (
         <div>
@@ -83,8 +107,8 @@ const ManageContests = () => {
             <DashHeader
                 eyebrow="Admin"
                 title="Manage contests"
-                subtitle="Review submissions: approve the good ones, add notes, or remove spam."
-                aside={`${isLoading ? "…" : contests.length} contests`}
+                subtitle="Approve good contests, reject unclear ones with a reason, and keep an eye on what is live."
+                aside={isLoading ? "…" : toReview > 0 ? `${toReview} to review` : "Queue clear"}
             />
 
             {isLoading ? (
@@ -92,111 +116,99 @@ const ManageContests = () => {
             ) : isError ? (
                 <ErrorState />
             ) : contests.length === 0 ? (
-                <p className="border-[1.5px] border-dashed border-base-content/50 p-10 font-medium text-base-content/80">
+                <p className="border-[1.5px] border-dashed border-base-content p-10 font-medium text-base-content/80">
                     No contests yet. Creators&rsquo; submissions will appear here for review.
                 </p>
             ) : (
                 <>
                     <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-                        <div role="group" aria-label="Filter by status" className="flex flex-wrap gap-2">
+                        <div role="group" aria-label="Filter by phase" className="flex flex-wrap gap-2">
                             {TABS.map((t) => (
                                 <button
-                                    key={t}
+                                    key={t.key}
                                     type="button"
-                                    aria-pressed={tab === t}
-                                    onClick={() => setTab(t)}
-                                    className={`label-mono border-[1.5px] border-base-content px-3 py-2 ${tab === t ? "bg-base-content text-base-100" : "hover:bg-base-200"}`}
+                                    aria-pressed={tab === t.key}
+                                    onClick={() => setTab(t.key)}
+                                    className={`label-mono border-[1.5px] border-base-content px-3 py-2 ${tab === t.key ? "bg-base-content text-base-100" : "hover:bg-base-200"}`}
                                 >
-                                    {t} <span className={tab === t ? "text-primary" : "text-base-content/75"}>{countOf(t)}</span>
+                                    {t.label} <span className={tab === t.key ? "text-primary" : "text-base-content/75"}>{countOf(t.key)}</span>
                                 </button>
                             ))}
                         </div>
                         <div className="w-full sm:max-w-xs">
                             <label htmlFor="contest-search" className="label-mono mb-1.5 block text-base-content/80">Search</label>
                             <input
-                                id="contest-search"
-                                type="search"
-                                value={search}
+                                id="contest-search" type="search" value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                placeholder="Title or creator email"
-                                className="input w-full"
+                                placeholder="Title or creator email" className="input w-full"
                             />
                         </div>
                     </div>
 
                     {visible.length === 0 ? (
-                        <p className="border-[1.5px] border-dashed border-base-content/50 p-10 font-medium text-base-content/80">
-                            Nothing matches.{" "}
-                            <button type="button" className="text-primary underline" onClick={() => { setTab("All"); setSearch(""); }}>
-                                Clear filters
-                            </button>
+                        <p className="border-[1.5px] border-dashed border-base-content p-10 font-medium text-base-content/80">
+                            {tab === "review" && !q ? "Nothing waiting for review." : "Nothing matches."}{" "}
+                            <button type="button" className="text-primary underline" onClick={() => { setTab("all"); setSearch(""); }}>Show all</button>
                         </p>
                     ) : (
                         <div className="overflow-x-auto border-[1.5px] border-base-content">
                             <table className="table">
                                 <thead>
                                     <tr>
-                                        <th>#</th>
-                                        <th>Title</th>
+                                        <th>Contest</th>
                                         <th>Creator</th>
-                                        <th>Status</th>
+                                        <th>Phase</th>
                                         <th className="text-right">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {visible.map((contest, idx) => (
-                                        <tr key={contest?._id} className="hover:bg-base-200/60">
-                                            <td className="label-mono text-base-content/75">{idx + 1}</td>
-                                            <td className="font-semibold">{contest?.contestName || "Not found"}</td>
-                                            <td className="text-base-content/80">{contest?.creatorEmail}</td>
-                                            <td><StatusTag tone={STATUS_TONE[contest?.status] || "muted"}>{contest?.status}</StatusTag></td>
-                                            <td>
-                                                <div className="flex items-center justify-end gap-2">
-                                                    <button
-                                                        disabled={contest?.status === "Accepted"}
-                                                        onClick={() => handleConfirm(contest._id)}
-                                                        aria-label={`Approve ${contest?.contestName || "contest"}`}
-                                                        className="btn btn-primary btn-xs disabled:cursor-not-allowed disabled:opacity-40"
-                                                    >
-                                                        Approve
-                                                    </button>
-                                                    <button
-                                                        disabled={!!contest?.comment}
-                                                        onClick={() => {
-                                                            setCommentId(contest?._id);
-                                                            setIsOpen(true);
-                                                        }}
-                                                        title={contest?.comment ? "A note was already added" : "Add a note"}
-                                                        aria-label={`Add note to ${contest?.contestName || "contest"}`}
-                                                        className="btn btn-outline btn-xs disabled:cursor-not-allowed disabled:opacity-40"
-                                                    >
-                                                        Note
-                                                    </button>
-                                                    <Link
-                                                        to={`/dashboard/editContest/${contest._id}`}
-                                                        aria-label={`Edit ${contest?.contestName || "contest"}`}
-                                                        className="btn btn-outline btn-xs"
-                                                    >
-                                                        Edit
-                                                    </Link>
-                                                    <button
-                                                        onClick={() => handleDelete(contest._id)}
-                                                        aria-label={`Delete ${contest?.contestName || "contest"}`}
-                                                        className="btn btn-outline btn-xs border-error text-error hover:!border-error hover:!bg-error hover:!text-error-content"
-                                                    >
-                                                        Delete
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))}
+                                    {visible.map((c) => {
+                                        const phase = phaseOf(c);
+                                        const hasEntries = (c.participation || 0) > 0;
+                                        return (
+                                            <tr key={c._id} className="align-top hover:bg-base-200/60">
+                                                <td className="max-w-xs">
+                                                    <p className="font-semibold">{c.contestName || "Untitled"}</p>
+                                                    <p className="label-mono mt-1 text-base-content/75">
+                                                        {money(c.prize)} prize · {c.entryFee > 0 ? money(c.entryFee) : "free"} · {c.participation || 0} entries · ends {formatDate(c.deadline) || "—"}
+                                                    </p>
+                                                    {phase === "rejected" && c.rejectionReason && (
+                                                        <p className="mt-1 text-sm text-error">Reason: {c.rejectionReason}</p>
+                                                    )}
+                                                </td>
+                                                <td className="text-base-content/80">{c.creatorEmail}</td>
+                                                <td><StatusTag tone={PHASES[phase]?.tone}>{PHASES[phase]?.label}</StatusTag></td>
+                                                <td>
+                                                    <div className="flex flex-wrap items-center justify-end gap-2">
+                                                        {(phase === "review" || phase === "rejected") && (
+                                                            <button onClick={() => handleApprove(c)} aria-label={`Approve ${c.contestName}`} className="btn btn-primary btn-xs">Approve</button>
+                                                        )}
+                                                        {(phase === "review" || (phase === "live" && !hasEntries)) && (
+                                                            <button onClick={() => handleReject(c)} aria-label={`Reject ${c.contestName}`} className="btn btn-outline btn-xs">Reject</button>
+                                                        )}
+                                                        {(phase === "review" || phase === "rejected" || phase === "live") && (
+                                                            <Link to={`/dashboard/editContest/${c._id}`} aria-label={`Edit ${c.contestName}`} className="btn btn-outline btn-xs">Edit</Link>
+                                                        )}
+                                                        <button
+                                                            onClick={() => handleDelete(c)}
+                                                            disabled={hasEntries}
+                                                            title={hasEntries ? "Contests with entries cannot be deleted" : undefined}
+                                                            aria-label={`Delete ${c.contestName}`}
+                                                            className="btn btn-outline btn-xs border-error text-error hover:!border-error hover:!bg-error hover:!text-error-content disabled:opacity-40"
+                                                        >
+                                                            Delete
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
                                 </tbody>
                             </table>
                         </div>
                     )}
                 </>
             )}
-            <CommentModal setModalOpen={setIsOpen} isOpen={isOpen} id={commentId} />
         </div>
     );
 };

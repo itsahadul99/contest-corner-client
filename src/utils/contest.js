@@ -36,3 +36,27 @@ export const timeLeft = deadline => {
     if (h > 0) return `${h}h ${m % 60}m`
     return `${m}m`
 }
+
+// ---------------------------------------------------------------------------
+// Lifecycle. Mirrors the server's phaseOf(): draft -> review -> live ->
+// closed -> completed (rejected contests go back to review when edited).
+// ---------------------------------------------------------------------------
+export const PHASES = {
+    draft: { label: 'Draft', tone: 'muted', hint: 'Only you can see this. Submit it when it is ready.' },
+    review: { label: 'In review', tone: 'warn', hint: 'Waiting for an admin to approve it.' },
+    rejected: { label: 'Rejected', tone: 'error', hint: 'Edit the contest to resubmit it for review.' },
+    live: { label: 'Live', tone: 'solid', hint: 'Open for entries.' },
+    closed: { label: 'Closed', tone: 'outline', hint: 'Deadline passed. Pick a winner.' },
+    completed: { label: 'Completed', tone: 'success', hint: 'Winner declared.' },
+}
+
+export const phaseOf = c => {
+    if (!c) return 'live'
+    if (c.phase && PHASES[c.phase]) return c.phase
+    if (c.status === 'Draft') return 'draft'
+    if (c.status === 'Pending') return 'review'
+    if (c.status === 'Rejected') return 'rejected'
+    if (c.contestResult === 'Declared Winner') return 'completed'
+    const d = toDate(c.deadline)
+    return d && d < new Date() ? 'closed' : 'live'
+}
