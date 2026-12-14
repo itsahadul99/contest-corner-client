@@ -39,7 +39,7 @@ const Faq = () => {
         <Container>
             <SectionTitle index={5} subTitle="Questions" title="Things people ask before they enter." />
             <div className="grid gap-x-12 lg:grid-cols-12">
-                <p className="lg:col-span-4 max-w-sm text-base-content/70">
+                <p className="lg:col-span-4 max-w-sm text-base-content/80">
                     Still stuck? Every contest page lists its own fee, deadline and task, so you always know what you are signing up for.
                 </p>
                 <div className="mt-8 border-t-[1.5px] border-base-content lg:col-span-8 lg:mt-0">
@@ -51,7 +51,7 @@ const Faq = () => {
                                     <span className="group-open:hidden">+</span><span className="hidden group-open:inline">−</span>
                                 </span>
                             </summary>
-                            <p className="max-w-2xl pb-6 text-base-content/75">{f.answer}</p>
+                            <p className="max-w-2xl pb-6 text-base-content/85">{f.answer}</p>
                         </details>
                     ))}
                 </div>

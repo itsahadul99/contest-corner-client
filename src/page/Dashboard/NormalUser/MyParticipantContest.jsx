@@ -67,7 +67,7 @@ const MyParticipantContest = () => {
             ) : data.length === 0 ? (
                 <div className="border-[1.5px] border-dashed border-base-content/50 p-10">
                     <p className="font-display text-2xl font-semibold">You haven&rsquo;t joined a contest yet.</p>
-                    <p className="mt-2 text-base-content/70">Find one that suits you and enter your first.</p>
+                    <p className="mt-2 text-base-content/80">Find one that suits you and enter your first.</p>
                     <Link to="/allContest" className="btn btn-primary mt-5">Browse contests</Link>
                 </div>
             ) : (
@@ -90,7 +90,7 @@ const MyParticipantContest = () => {
                                     return (
                                         <tr key={entry?._id} className="hover:bg-base-200/60">
                                             <td className="font-semibold">{entry?.contestName || "Not found"}</td>
-                                            <td className="label-mono text-base-content/60">{entry?.transactionId}</td>
+                                            <td className="label-mono text-base-content/75">{entry?.transactionId}</td>
                                             <td className="font-bold text-primary">{money(entry?.prize)}</td>
                                             <td><StatusTag tone={result.tone}>{result.label}</StatusTag></td>
                                             <td className="text-right">
@@ -120,7 +120,7 @@ const MyParticipantContest = () => {
                                         <h2 className="text-xl font-semibold">{entry?.contestName || "Not found"}</h2>
                                         <StatusTag tone={result.tone}>{result.label}</StatusTag>
                                     </div>
-                                    <p className="label-mono break-all text-base-content/60">
+                                    <p className="label-mono break-all text-base-content/75">
                                         Prize <span className="text-primary">{money(entry?.prize)}</span> / {entry?.transactionId}
                                     </p>
                                     <button

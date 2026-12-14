@@ -94,11 +94,11 @@ const Profile = () => {
                     <h2 className="mt-4 text-2xl font-semibold">{user?.displayName}</h2>
                     <dl className="mt-3 space-y-3 text-sm">
                         <div>
-                            <dt className="label-mono text-base-content/60">Email</dt>
+                            <dt className="label-mono text-base-content/75">Email</dt>
                             <dd className="break-all">{user?.email}</dd>
                         </div>
                         <div>
-                            <dt className="label-mono text-base-content/60">Address</dt>
+                            <dt className="label-mono text-base-content/75">Address</dt>
                             <dd>{userDb?.address ? userDb?.address : "Not provided"}</dd>
                         </div>
                     </dl>
@@ -109,18 +109,18 @@ const Profile = () => {
 
                 {/* Activity stats */}
                 <section aria-labelledby="activity-heading">
-                    <h2 id="activity-heading" className="label-mono border-b-[1.5px] border-base-content pb-2 text-base-content/70">Activity</h2>
+                    <h2 id="activity-heading" className="label-mono border-b-[1.5px] border-base-content pb-2 text-base-content/80">Activity</h2>
                     <dl className="grid grid-cols-3 border-b border-base-content/40">
                         <div className="border-r border-base-content/40 py-5 pr-4">
-                            <dt className="label-mono text-base-content/60">Entered</dt>
+                            <dt className="label-mono text-base-content/75">Entered</dt>
                             <dd className="mt-2 font-display text-5xl font-semibold">{attemptedCount}</dd>
                         </div>
                         <div className="border-r border-base-content/40 px-4 py-5">
-                            <dt className="label-mono text-base-content/60">Won</dt>
+                            <dt className="label-mono text-base-content/75">Won</dt>
                             <dd className="mt-2 font-display text-5xl font-semibold">{completedCount}</dd>
                         </div>
                         <div className="py-5 pl-4">
-                            <dt className="label-mono text-base-content/60">Win rate</dt>
+                            <dt className="label-mono text-base-content/75">Win rate</dt>
                             <dd className="mt-2 font-display text-5xl font-semibold text-primary" aria-label={`${winRateDisplay} percent`}>
                                 {winRateDisplay}<span className="text-2xl">%</span>
                             </dd>
@@ -137,7 +137,7 @@ const Profile = () => {
                         <div className="h-full bg-primary" style={{ width: `${Math.min(100, winRate)}%` }} />
                     </div>
                     {attemptedCount === 0 && (
-                        <p className="mt-5 text-base-content/70">No entries yet. Join a contest to start your record.</p>
+                        <p className="mt-5 text-base-content/80">No entries yet. Join a contest to start your record.</p>
                     )}
                 </section>
             </div>
@@ -152,7 +152,7 @@ const Profile = () => {
                         <h3 className="text-2xl font-semibold">Update profile</h3>
 
                         <div>
-                            <label className="label-mono mb-1.5 block text-base-content/70" htmlFor="name">Name</label>
+                            <label className="label-mono mb-1.5 block text-base-content/80" htmlFor="name">Name</label>
                             <input
                                 id="name"
                                 autoComplete="name"
@@ -167,7 +167,7 @@ const Profile = () => {
                         </div>
 
                         <div>
-                            <label className="label-mono mb-1.5 block text-base-content/70" htmlFor="image">Photo (optional)</label>
+                            <label className="label-mono mb-1.5 block text-base-content/80" htmlFor="image">Photo (optional)</label>
                             <div className="flex items-center gap-4 border-[1.5px] border-dashed border-base-content p-3">
                                 {imagePreview && <img className="h-16 w-16 shrink-0 rounded-full border-[1.5px] border-base-content object-cover" src={imagePreview} alt="New profile preview" />}
                                 <div className="min-w-0 flex-1">
@@ -179,13 +179,13 @@ const Profile = () => {
                                         id="image"
                                         accept="image/*"
                                     />
-                                    <p className="mt-1.5 truncate text-sm text-base-content/60">{imageText === "Upload Image" ? "A square photo looks best." : imageText}</p>
+                                    <p className="mt-1.5 truncate text-sm text-base-content/75">{imageText === "Upload Image" ? "A square photo looks best." : imageText}</p>
                                 </div>
                             </div>
                         </div>
 
                         <div>
-                            <label className="label-mono mb-1.5 block text-base-content/70" htmlFor="address">Address</label>
+                            <label className="label-mono mb-1.5 block text-base-content/80" htmlFor="address">Address</label>
                             <input name="address" id="address" className="input w-full" type="text" defaultValue={userDb?.address || ""} />
                         </div>
 

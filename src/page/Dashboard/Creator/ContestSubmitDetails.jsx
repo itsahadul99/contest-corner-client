@@ -105,7 +105,7 @@ const ContestSubmitDetails = () => {
             {submissions.length === 0 ? (
                 <div className="border-[1.5px] border-dashed border-base-content/50 p-10">
                     <p className="font-display text-2xl font-semibold">No submissions yet.</p>
-                    <p className="mt-2 text-base-content/70">Check back after participants have entered their tasks.</p>
+                    <p className="mt-2 text-base-content/80">Check back after participants have entered their tasks.</p>
                 </div>
             ) : (
                 <ul className="space-y-5">
@@ -118,7 +118,7 @@ const ContestSubmitDetails = () => {
                                     )}
                                     <div className="min-w-0">
                                         <h2 className="truncate text-xl font-semibold">{item?.participantName || "Participant"}</h2>
-                                        <p className="label-mono truncate text-base-content/60">{item?.participantEmail}</p>
+                                        <p className="label-mono truncate text-base-content/75">{item?.participantEmail}</p>
                                     </div>
                                 </div>
                                 {item?.winnerEmail && <StatusTag tone="solid">Winner</StatusTag>}

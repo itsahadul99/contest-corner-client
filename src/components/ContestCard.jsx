@@ -21,7 +21,7 @@ const ContestCard = ({ contest }) => {
             <div className="flex flex-1 flex-col p-5">
                 <div className="flex items-start justify-between gap-3">
                     <div>
-                        <p className="label-mono text-base-content/60">Prize pool</p>
+                        <p className="label-mono text-base-content/75">Prize pool</p>
                         <p className="font-display text-5xl font-semibold leading-none text-primary">{money(prize)}</p>
                     </div>
                     <BookmarkButton contestId={_id} />
@@ -30,12 +30,12 @@ const ContestCard = ({ contest }) => {
                 <h3 className="mt-4 text-2xl font-semibold leading-tight line-clamp-2">
                     <Link to={`/contestDetails/${_id}`} className="hover:underline underline-offset-4 decoration-2">{contestName}</Link>
                 </h3>
-                {description && <p className="mt-2 text-sm text-base-content/70 line-clamp-2">{description}</p>}
+                {description && <p className="mt-2 text-sm text-base-content/80 line-clamp-2">{description}</p>}
 
                 <dl className="label-mono mt-auto grid grid-cols-3 border-t border-base-content pt-3 mt-5">
-                    <div><dt className="text-base-content/50">Entry</dt><dd className="mt-1 text-[0.8rem] text-base-content">{isFree(contest) ? 'Free' : money(entryFee)}</dd></div>
-                    <div><dt className="text-base-content/50">Entries</dt><dd className="mt-1 text-[0.8rem] text-base-content">{participation ?? 0}</dd></div>
-                    <div title={formatDate(deadline)}><dt className="text-base-content/50">{ended ? 'Ended' : 'Left'}</dt><dd className="mt-1 text-[0.8rem] text-base-content">{ended ? formatDate(deadline, { month: 'short', day: 'numeric' }) : timeLeft(deadline) || '—'}</dd></div>
+                    <div><dt className="text-base-content/70">Entry</dt><dd className="mt-1 text-[0.8rem] text-base-content">{isFree(contest) ? 'Free' : money(entryFee)}</dd></div>
+                    <div><dt className="text-base-content/70">Entries</dt><dd className="mt-1 text-[0.8rem] text-base-content">{participation ?? 0}</dd></div>
+                    <div title={formatDate(deadline)}><dt className="text-base-content/70">{ended ? 'Ended' : 'Left'}</dt><dd className="mt-1 text-[0.8rem] text-base-content">{ended ? formatDate(deadline, { month: 'short', day: 'numeric' }) : timeLeft(deadline) || '—'}</dd></div>
                 </dl>
             </div>
         </article>

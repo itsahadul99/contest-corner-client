@@ -7,7 +7,7 @@ const DashHeader = ({ eyebrow = "Dashboard", title, subtitle, aside }) => {
             <div className="min-w-0">
                 <p className="label-mono text-primary">{eyebrow}</p>
                 <h1 className="mt-2 max-w-3xl text-4xl font-semibold">{title}</h1>
-                {subtitle && <p className="mt-3 max-w-2xl text-base-content/70">{subtitle}</p>}
+                {subtitle && <p className="mt-3 max-w-2xl text-base-content/80">{subtitle}</p>}
             </div>
             {aside && <div className="label-mono shrink-0 border-[1.5px] border-base-content px-3 py-1.5">{aside}</div>}
         </header>

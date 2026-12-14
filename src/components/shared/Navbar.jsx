@@ -12,7 +12,7 @@ const NAV = [
 ];
 
 const linkClass = ({ isActive }) =>
-    `label-mono py-2 border-b-2 transition-colors ${isActive ? 'border-primary text-base-content' : 'border-transparent text-base-content/70 hover:text-base-content'}`;
+    `label-mono py-2 border-b-2 transition-colors ${isActive ? 'border-primary text-base-content' : 'border-transparent text-base-content/80 hover:text-base-content'}`;
 
 const Navbar = () => {
     const { user, logOut, loading } = useContext(AuthContext)
@@ -72,7 +72,7 @@ const Navbar = () => {
                                     <div className="absolute right-0 z-20 mt-2 w-60 border-[1.5px] border-base-content bg-base-100 shadow-hard">
                                         <div className="border-b border-base-content px-4 py-3">
                                             <p className="font-display text-lg truncate">{user.displayName}</p>
-                                            <p className="text-xs text-base-content/60 truncate">{user.email}</p>
+                                            <p className="text-xs text-base-content/75 truncate">{user.email}</p>
                                         </div>
                                         <Link onClick={() => setMenu(false)} to="/dashboard" className="block px-4 py-2.5 text-sm font-semibold hover:bg-base-content hover:text-base-100">Dashboard</Link>
                                         <Link onClick={() => setMenu(false)} to="/dashboard/saved" className="block px-4 py-2.5 text-sm font-semibold hover:bg-base-content hover:text-base-100">Saved contests</Link>

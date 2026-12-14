@@ -12,7 +12,7 @@ const TYPES = [
 ];
 
 const Label = ({ htmlFor, children }) => (
-    <label htmlFor={htmlFor} className="label-mono mb-1.5 block text-base-content/70">{children}</label>
+    <label htmlFor={htmlFor} className="label-mono mb-1.5 block text-base-content/80">{children}</label>
 );
 const Err = ({ id, msg }) => (msg ? <p id={id} role="alert" className="mt-1 text-sm font-medium text-error">{msg}</p> : null);
 
@@ -39,7 +39,7 @@ const ContestFields = ({ contest, startDate, setStartDate, imageText, imagePrevi
                     <div id="deadline-picker" className="border-[1.5px] border-base-content bg-base-100 p-2 [&_.react-datepicker]:w-full [&_.react-datepicker]:border-none [&_.react-datepicker]:bg-transparent">
                         <DatePicker selected={startDate} onChange={(d) => setStartDate(d)} inline minDate={new Date()} />
                     </div>
-                    <p className="mt-1.5 text-sm text-base-content/60">Pick a future date.</p>
+                    <p className="mt-1.5 text-sm text-base-content/75">Pick a future date.</p>
                 </div>
             </div>
 
@@ -58,7 +58,7 @@ const ContestFields = ({ contest, startDate, setStartDate, imageText, imagePrevi
                                 accept="image/*"
                                 required={imageRequired}
                             />
-                            <p className="mt-1.5 truncate text-sm text-base-content/60">{imageText}</p>
+                            <p className="mt-1.5 truncate text-sm text-base-content/75">{imageText}</p>
                         </div>
                     </div>
                 </div>

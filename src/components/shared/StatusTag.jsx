@@ -7,7 +7,7 @@ const TONES = {
     success: "border-success text-success",
     warn: "border-warning text-warning",
     error: "border-error text-error",
-    muted: "border-base-content/40 text-base-content/60",
+    muted: "border-base-content/40 text-base-content/75",
 };
 
 const StatusTag = ({ children, tone = "outline" }) => (

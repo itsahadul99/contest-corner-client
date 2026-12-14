@@ -11,9 +11,9 @@ import { formatDate, money, timeLeft } from "../../utils/contest";
 
 const Stat = ({ label, value, hint, accent }) => (
     <div className="border-[1.5px] border-base-content bg-base-100 p-5">
-        <p className="label-mono text-base-content/60">{label}</p>
+        <p className="label-mono text-base-content/75">{label}</p>
         <p className={`mt-2 font-display text-5xl font-semibold leading-none ${accent ? 'text-primary' : ''}`}>{value}</p>
-        {hint && <p className="mt-3 text-sm text-base-content/60">{hint}</p>}
+        {hint && <p className="mt-3 text-sm text-base-content/75">{hint}</p>}
     </div>
 );
 
@@ -21,7 +21,7 @@ const Action = ({ to, title, text }) => (
     <Link to={to} className="group flex items-start justify-between gap-4 border-b border-base-content py-4 hover:bg-base-200 px-1">
         <span>
             <span className="block font-display text-xl font-semibold group-hover:text-primary">{title}</span>
-            <span className="text-sm text-base-content/65">{text}</span>
+            <span className="text-sm text-base-content/80">{text}</span>
         </span>
         <span aria-hidden="true" className="label-mono mt-1">→</span>
     </Link>
@@ -73,7 +73,7 @@ const Welcome = () => {
                                 )}
                                 {stats.top?.length > 0 && (
                                     <div className="mt-8">
-                                        <p className="label-mono mb-2 text-base-content/60">Your most entered contests</p>
+                                        <p className="label-mono mb-2 text-base-content/75">Your most entered contests</p>
                                         <ol className="border-t-[1.5px] border-base-content">
                                             {stats.top.map((c, i) => (
                                                 <li key={c._id} className="flex items-center gap-4 border-b border-base-content py-3">
@@ -96,18 +96,18 @@ const Welcome = () => {
                                     <Stat label="Saved" value={stats.saved} />
                                 </div>
                                 <div className="mt-8">
-                                    <p className="label-mono mb-2 text-base-content/60">Your next deadlines</p>
+                                    <p className="label-mono mb-2 text-base-content/75">Your next deadlines</p>
                                     {stats.upcoming?.length ? (
                                         <ul className="border-t-[1.5px] border-base-content">
                                             {stats.upcoming.map(c => (
                                                 <li key={c._id} className="flex items-center justify-between gap-4 border-b border-base-content py-3">
                                                     <span className="font-semibold">{c.contestName}</span>
-                                                    <span className="label-mono text-right">{timeLeft(c.deadline)} left<span className="block text-base-content/50">{formatDate(c.deadline)}</span></span>
+                                                    <span className="label-mono text-right">{timeLeft(c.deadline)} left<span className="block text-base-content/70">{formatDate(c.deadline)}</span></span>
                                                 </li>
                                             ))}
                                         </ul>
                                     ) : (
-                                        <p className="border-[1.5px] border-dashed border-base-content p-6 text-base-content/70">Nothing due. <Link className="underline" to="/allContest">Find a contest to enter</Link>.</p>
+                                        <p className="border-[1.5px] border-dashed border-base-content p-6 text-base-content/80">Nothing due. <Link className="underline" to="/allContest">Find a contest to enter</Link>.</p>
                                     )}
                                 </div>
                             </>
@@ -115,7 +115,7 @@ const Welcome = () => {
                     </div>
 
                     <aside className="lg:col-span-4">
-                        <p className="label-mono mb-2 text-base-content/60">Shortcuts</p>
+                        <p className="label-mono mb-2 text-base-content/75">Shortcuts</p>
                         <div className="border-t-[1.5px] border-base-content">
                             <Action to="/allContest" title="Browse contests" text="Filter by prize, fee and deadline." />
                             <Action to="/dashboard/saved" title="Saved contests" text="Everything you bookmarked." />

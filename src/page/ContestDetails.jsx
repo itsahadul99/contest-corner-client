@@ -61,7 +61,7 @@ const ContestDetails = () => {
         <div className="min-h-[calc(100vh-380px)] pb-16">
             <HelmetTitle title={contestName} description={`${description}`} />
             <Container>
-                <nav aria-label="Breadcrumb" className="label-mono mt-2 text-base-content/70">
+                <nav aria-label="Breadcrumb" className="label-mono mt-2 text-base-content/80">
                     <Link to="/allContest" className="underline-offset-4 hover:text-primary hover:underline">&larr; All contests</Link>
                     <span className="mx-2">/</span>
                     <span className="capitalize">{tags || "General"}</span>
@@ -80,24 +80,24 @@ const ContestDetails = () => {
                             ) : (
                                 <div className="grid aspect-[4/3] w-full place-items-center border-[1.5px] border-base-content font-display text-9xl text-base-content/20">{contestName?.[0]}</div>
                             )}
-                            <figcaption className="label-mono flex justify-between px-1 pt-2 text-base-content/60">
+                            <figcaption className="label-mono flex justify-between px-1 pt-2 text-base-content/75">
                                 <span>Fig. 1 · Cover</span>
                                 <span className="capitalize">{tags || "General"}</span>
                             </figcaption>
                         </figure>
 
                         <section className="mt-10" aria-labelledby="about-h">
-                            <h2 id="about-h" className="label-mono border-t-[1.5px] border-base-content pt-3 text-base-content/70">01 · About</h2>
+                            <h2 id="about-h" className="label-mono border-t-[1.5px] border-base-content pt-3 text-base-content/80">01 · About</h2>
                             <p className="mt-4 max-w-2xl whitespace-pre-line text-lg leading-relaxed">{description}</p>
                         </section>
 
                         <section className="mt-10" aria-labelledby="task-h">
-                            <h2 id="task-h" className="label-mono border-t-[1.5px] border-base-content pt-3 text-base-content/70">02 · The task</h2>
+                            <h2 id="task-h" className="label-mono border-t-[1.5px] border-base-content pt-3 text-base-content/80">02 · The task</h2>
                             <p className="mt-4 max-w-2xl whitespace-pre-line border-l-4 border-primary pl-5 font-display text-2xl leading-snug">{taskSubmited || "Task details will be shared after you register."}</p>
                         </section>
 
                         <section className="mt-10" aria-labelledby="creator-h">
-                            <h2 id="creator-h" className="label-mono border-t-[1.5px] border-base-content pt-3 text-base-content/70">03 · Hosted by</h2>
+                            <h2 id="creator-h" className="label-mono border-t-[1.5px] border-base-content pt-3 text-base-content/80">03 · Hosted by</h2>
                             <div className="mt-4 flex items-center gap-4">
                                 {creatorImg ? (
                                     <img src={creatorImg} alt="" className="h-16 w-16 rounded-full border-[1.5px] border-base-content object-cover" />
@@ -106,7 +106,7 @@ const ContestDetails = () => {
                                 )}
                                 <div>
                                     <p className="font-display text-2xl font-semibold">{creatorName || "Unknown creator"}</p>
-                                    {creatorEmail && <p className="label-mono mt-1 text-base-content/60 normal-case">{creatorEmail}</p>}
+                                    {creatorEmail && <p className="label-mono mt-1 text-base-content/75 normal-case">{creatorEmail}</p>}
                                 </div>
                             </div>
                         </section>
@@ -115,14 +115,14 @@ const ContestDetails = () => {
                     <aside className="lg:col-span-5">
                         <div className="border-[1.5px] border-base-content bg-base-100 lg:sticky lg:top-24 lg:shadow-hard">
                             <div className="border-b-[1.5px] border-base-content p-6">
-                                <p className="label-mono text-base-content/60">Prize pool</p>
+                                <p className="label-mono text-base-content/75">Prize pool</p>
                                 <p className="font-display text-7xl font-semibold leading-none text-primary md:text-8xl">{money(prize)}</p>
                             </div>
 
                             <dl>
                                 {facts.map(([k, v]) => (
                                     <div key={k} className="flex items-baseline justify-between gap-4 border-b border-base-content/30 px-6 py-3">
-                                        <dt className="label-mono text-base-content/60">{k}</dt>
+                                        <dt className="label-mono text-base-content/75">{k}</dt>
                                         <dd className="text-right font-semibold">{v}</dd>
                                     </div>
                                 ))}
@@ -143,7 +143,7 @@ const ContestDetails = () => {
                                 </button>
                                 <div className="mt-3 flex items-center justify-between gap-3">
                                     <BookmarkButton contestId={_id} label className="" />
-                                    {!canJoin && !isWinnerDeclared && deadlinePassed && <span className="label-mono text-base-content/60">Entries closed</span>}
+                                    {!canJoin && !isWinnerDeclared && deadlinePassed && <span className="label-mono text-base-content/75">Entries closed</span>}
                                 </div>
                             </div>
                         </div>

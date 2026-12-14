@@ -46,7 +46,7 @@ const ContestSubmitted = () => {
             ) : contests.length === 0 ? (
                 <div className="border-[1.5px] border-dashed border-base-content/50 p-10">
                     <p className="font-display text-2xl font-semibold">No submissions yet.</p>
-                    <p className="mt-2 text-base-content/70">Winners are declared from here once participants submit their tasks.</p>
+                    <p className="mt-2 text-base-content/80">Winners are declared from here once participants submit their tasks.</p>
                     <Link to="/dashboard/myCreated" className="btn btn-outline mt-5">Go to my contests</Link>
                 </div>
             ) : (
@@ -55,7 +55,7 @@ const ContestSubmitted = () => {
                         <li key={contest._id} className="flex flex-wrap items-center justify-between gap-4 border-b border-base-content/40 py-5">
                             <div className="min-w-0">
                                 <h2 className="text-2xl font-semibold">{contest.contestName}</h2>
-                                <p className="label-mono mt-2 text-base-content/70">
+                                <p className="label-mono mt-2 text-base-content/80">
                                     Prize <span className="text-primary">{money(contest.prize)}</span>
                                     <span className="mx-2">/</span>
                                     {contest._count} submission{contest._count === 1 ? "" : "s"}

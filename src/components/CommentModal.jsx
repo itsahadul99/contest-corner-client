@@ -66,7 +66,7 @@ const CommentModal = ({ setModalOpen, isOpen, id }) => {
                                 </DialogTitle>
                                 <form onSubmit={handleSubmit} className="mt-5 space-y-4">
                                     <div>
-                                        <label htmlFor="comment-text" className="label-mono mb-1.5 block text-base-content/70">
+                                        <label htmlFor="comment-text" className="label-mono mb-1.5 block text-base-content/80">
                                             Note to the creator
                                         </label>
                                         <textarea

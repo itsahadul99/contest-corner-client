@@ -28,7 +28,7 @@ const PopularContest = () => {
             ) : isError ? (
                 <ErrorState />
             ) : contests.length === 0 ? (
-                <p className="border-[1.5px] border-base-content p-10 text-center text-base-content/60">No contests are live yet. Check back soon.</p>
+                <p className="border-[1.5px] border-base-content p-10 text-center text-base-content/75">No contests are live yet. Check back soon.</p>
             ) : (
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
                     {contests.slice(0, 6).map(c => <ContestCard key={c._id} contest={c} />)}

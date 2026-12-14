@@ -9,7 +9,7 @@ const Spinner = ({ fullScreen = true }) => {
                     <span key={i} className="h-3 w-3 bg-primary animate-pulse" style={{ animationDelay: `${i * 150}ms` }} />
                 ))}
             </div>
-            <span className="label-mono text-base-content/60">Loading</span>
+            <span className="label-mono text-base-content/75">Loading</span>
         </div>
     );
 };

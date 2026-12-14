@@ -26,7 +26,7 @@ const SavedContests = () => {
             {isLoading ? <Spinner fullScreen={false} /> : isError ? <ErrorState message="Could not load your saved contests." /> : contests.length === 0 ? (
                 <div className="border-[1.5px] border-dashed border-base-content p-10">
                     <p className="font-display text-3xl font-semibold">Nothing saved yet.</p>
-                    <p className="mt-2 max-w-md text-base-content/70">Tap the bookmark on any contest to keep it here for later.</p>
+                    <p className="mt-2 max-w-md text-base-content/80">Tap the bookmark on any contest to keep it here for later.</p>
                     <Link to="/allContest" className="btn btn-primary mt-6">Browse contests</Link>
                 </div>
             ) : (

@@ -58,7 +58,7 @@ const Home = () => {
                             {searchData.map(contest => <ContestCard key={contest._id} contest={contest} />)}
                         </div>
                     ) : (
-                        <p className="py-12 text-base-content/70">
+                        <p className="py-12 text-base-content/80">
                             No contests match “{value}”. Try gaming, book, movie, marketing or business.
                         </p>
                     )}

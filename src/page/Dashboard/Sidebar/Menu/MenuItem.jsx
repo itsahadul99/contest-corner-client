@@ -11,7 +11,7 @@ const MenuItem = ({ label, address, icon: Icon }) => {
         `group flex items-center gap-3 border-l-4 px-3 py-2.5 text-sm font-semibold transition-colors ${
           isActive
             ? 'border-primary bg-base-content text-base-100'
-            : 'border-transparent text-base-content/75 hover:bg-base-300/60 hover:text-base-content'
+            : 'border-transparent text-base-content/85 hover:bg-base-300/60 hover:text-base-content'
         }`
       }
     >

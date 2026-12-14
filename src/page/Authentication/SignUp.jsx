@@ -88,7 +88,7 @@ const SignUp = () => {
                 <div className='w-full max-w-md'>
                     <Link to='/' className='label-mono border-b-[1.5px] border-base-content pb-1'>Contest Corner</Link>
                     <h1 className='mt-8 text-5xl font-semibold md:text-6xl'>Join the press.</h1>
-                    <p className='mt-3 text-base-content/70'>Get your free account and start competing.</p>
+                    <p className='mt-3 text-base-content/80'>Get your free account and start competing.</p>
 
                     <button type='button' disabled={isLoading} onClick={handleGoogleSignIn} className='btn btn-outline mt-6 w-full gap-3'>
                         <FcGoogle size={20} />
@@ -97,7 +97,7 @@ const SignUp = () => {
 
                     <div className='my-6 flex items-center gap-3'>
                         <span className='h-px flex-1 bg-base-content' />
-                        <span className='label-mono text-base-content/60'>or register with email</span>
+                        <span className='label-mono text-base-content/75'>or register with email</span>
                         <span className='h-px flex-1 bg-base-content' />
                     </div>
 
@@ -134,7 +134,7 @@ const SignUp = () => {
                                     aria-describedby={errors.image ? 'image-err' : undefined}
                                 />
                             </div>
-                            <p className='label-mono mt-1 normal-case text-base-content/60'>{imageText === 'Upload Image' ? 'PNG or JPG' : imageText}</p>
+                            <p className='label-mono mt-1 normal-case text-base-content/75'>{imageText === 'Upload Image' ? 'PNG or JPG' : imageText}</p>
                             {err('image-err', errors.image?.message)}
                         </div>
 
@@ -171,7 +171,7 @@ const SignUp = () => {
                                 type='password'
                                 placeholder='Min 6 chars, one upper & one lower'
                             />
-                            <p id='password-hint' className='label-mono mt-1 normal-case text-base-content/60'>6 to 20 characters, with one upper and one lower case letter.</p>
+                            <p id='password-hint' className='label-mono mt-1 normal-case text-base-content/75'>6 to 20 characters, with one upper and one lower case letter.</p>
                             {errors.password?.type === "required" && <p role="alert" className="mt-1 text-sm font-medium text-error">Password is required</p>}
                             {errors.password?.type === "minLength" && <p role="alert" className="mt-1 text-sm font-medium text-error">Password must be at least 6 characters</p>}
                             {errors.password?.type === "maxLength" && <p role="alert" className="mt-1 text-sm font-medium text-error">Password length max 20 characters</p>}
@@ -192,7 +192,7 @@ const SignUp = () => {
                                 />
                                 <button type='button' onClick={handleCaptchaCode} className='btn btn-outline'>Validate</button>
                             </div>
-                            <p className='label-mono mt-1 normal-case text-base-content/60' aria-live='polite'>
+                            <p className='label-mono mt-1 normal-case text-base-content/75' aria-live='polite'>
                                 {disabled ? 'Enter the code above to unlock sign up.' : 'Captcha verified.'}
                             </p>
                         </div>
@@ -202,7 +202,7 @@ const SignUp = () => {
                         </button>
                     </form>
 
-                    <p className='mt-6 text-sm text-base-content/70'>
+                    <p className='mt-6 text-sm text-base-content/80'>
                         Already have an account?{' '}
                         <Link to='/login' className='font-bold text-primary underline underline-offset-4 hover:text-base-content'>Log in</Link>
                     </p>
@@ -222,7 +222,7 @@ const SignUp = () => {
                         ))}
                     </ol>
                 </div>
-                <p className='label-mono text-base-content/60'>No card required to register</p>
+                <p className='label-mono text-base-content/75'>No card required to register</p>
             </aside>
         </div>
     )

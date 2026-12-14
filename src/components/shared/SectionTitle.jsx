@@ -6,7 +6,7 @@ const SectionTitle = ({ title, subTitle, index, action }) => {
     return (
         <div className="mt-14 mb-8 lg:mt-20 lg:mb-10 border-t-[1.5px] border-base-content pt-3">
             <div className="flex items-baseline justify-between gap-4">
-                <p className="label-mono text-base-content/70">
+                <p className="label-mono text-base-content/80">
                     {index !== undefined && <span className="text-primary mr-2">{String(index).padStart(2, '0')}</span>}
                     {subTitle}
                 </p>

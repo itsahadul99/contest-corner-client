@@ -111,7 +111,7 @@ const CheckoutForm = ({ contest }) => {
         <form onSubmit={handleSubmit} aria-busy={loading}>
             {!isFree && (
                 <>
-                    <p className="label-mono text-base-content/70">Card details</p>
+                    <p className="label-mono text-base-content/80">Card details</p>
                     <CardElement
                         options={{
                             style: {
@@ -125,7 +125,7 @@ const CheckoutForm = ({ contest }) => {
                             },
                         }}
                     />
-                    {!clientSecret && !error && <p className="label-mono mt-2 text-base-content/60" role="status">Preparing secure payment</p>}
+                    {!clientSecret && !error && <p className="label-mono mt-2 text-base-content/75" role="status">Preparing secure payment</p>}
                 </>
             )}
             {isFree && <p className="border-l-4 border-primary pl-4 font-medium text-base-content/80">This contest is free to join. No card needed.</p>}

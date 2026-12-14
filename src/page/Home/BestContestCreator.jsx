@@ -23,7 +23,7 @@ const BestContestCreator = () => {
             ) : isError ? (
                 <ErrorState />
             ) : creators.length === 0 ? (
-                <p className="border-[1.5px] border-base-content p-10 text-center text-base-content/60">Rankings appear once contests collect entries.</p>
+                <p className="border-[1.5px] border-base-content p-10 text-center text-base-content/75">Rankings appear once contests collect entries.</p>
             ) : (
                 <ol className="border-t-[1.5px] border-base-content">
                     {creators.slice(0, 6).map((c, i) => (
@@ -36,7 +36,7 @@ const BestContestCreator = () => {
                             <span className="col-span-3 h-2 bg-base-300 md:col-span-1 md:col-start-4" aria-hidden="true">
                                 <span className="block h-full bg-base-content" style={{ width: `${Math.max(6, ((Number(c.participation) || 0) / max) * 100)}%` }} />
                             </span>
-                            <span className="label-mono col-span-3 text-base-content/70 md:col-span-1">{c.participation} entries</span>
+                            <span className="label-mono col-span-3 text-base-content/80 md:col-span-1">{c.participation} entries</span>
                         </li>
                     ))}
                 </ol>

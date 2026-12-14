@@ -25,7 +25,7 @@ const LatestWinner = () => {
                 ) : isError ? (
                     <ErrorState />
                 ) : !winner ? (
-                    <p className="pb-10 text-secondary-content/70">No winner has been declared yet. Enter a contest and be the first.</p>
+                    <p className="pb-10 text-secondary-content/85">No winner has been declared yet. Enter a contest and be the first.</p>
                 ) : (
                     <div className="grid items-end gap-8 pb-6 md:grid-cols-12 md:gap-12">
                         <div className="md:col-span-5">
@@ -36,15 +36,15 @@ const LatestWinner = () => {
                             </div>
                         </div>
                         <div className="md:col-span-7">
-                            <p className="label-mono text-secondary-content/60">Winner of “{winner.contestName}”</p>
+                            <p className="label-mono text-secondary-content/80">Winner of “{winner.contestName}”</p>
                             <p className="mt-3 font-display text-6xl font-semibold leading-[0.95] md:text-8xl">{winner.winnerName}</p>
                             {winner.prize ? (
                                 <p className="mt-6 flex items-baseline gap-3">
                                     <span className="font-display text-5xl font-semibold text-primary">{money(winner.prize)}</span>
-                                    <span className="label-mono text-secondary-content/60">prize paid out</span>
+                                    <span className="label-mono text-secondary-content/80">prize paid out</span>
                                 </p>
                             ) : null}
-                            {winner.description && <p className="mt-6 max-w-xl text-secondary-content/75 line-clamp-3">{winner.description}</p>}
+                            {winner.description && <p className="mt-6 max-w-xl text-secondary-content/90 line-clamp-3">{winner.description}</p>}
                             <div className="mt-8 flex flex-wrap gap-3">
                                 <Link to="/allContest" className="btn btn-primary">Enter a contest</Link>
                                 <Link to="/leaderBoard" className="btn btn-outline border-secondary-content text-secondary-content hover:bg-secondary-content hover:text-secondary">See the leaderboard</Link>

@@ -71,7 +71,7 @@ const MyCreatorContest = () => {
             ) : myContests.length === 0 ? (
                 <div className="border-[1.5px] border-dashed border-base-content/50 p-10">
                     <p className="font-display text-2xl font-semibold">You have not created a contest yet.</p>
-                    <p className="mt-2 text-base-content/70">New contests go live once an admin approves them.</p>
+                    <p className="mt-2 text-base-content/80">New contests go live once an admin approves them.</p>
                     <Link to="/dashboard/addContest" className="btn btn-primary mt-5">Add your first contest</Link>
                 </div>
             ) : (
@@ -85,13 +85,13 @@ const MyCreatorContest = () => {
                                 onClick={() => setTab(t)}
                                 className={`label-mono border-[1.5px] border-base-content px-3 py-2 ${tab === t ? "bg-base-content text-base-100" : "hover:bg-base-200"}`}
                             >
-                                {t} <span className={tab === t ? "text-primary" : "text-base-content/60"}>{countOf(t)}</span>
+                                {t} <span className={tab === t ? "text-primary" : "text-base-content/75"}>{countOf(t)}</span>
                             </button>
                         ))}
                     </div>
 
                     {visible.length === 0 ? (
-                        <p className="border-[1.5px] border-dashed border-base-content/50 p-10 font-medium text-base-content/70">
+                        <p className="border-[1.5px] border-dashed border-base-content/50 p-10 font-medium text-base-content/80">
                             No {tab.toLowerCase()} contests.
                         </p>
                     ) : (

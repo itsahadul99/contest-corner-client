@@ -73,14 +73,14 @@ const ManageUsers = () => {
             ) : isError ? (
                 <ErrorState />
             ) : users.length === 0 ? (
-                <p className="border-[1.5px] border-dashed border-base-content/50 p-10 font-medium text-base-content/70">
+                <p className="border-[1.5px] border-dashed border-base-content/50 p-10 font-medium text-base-content/80">
                     No users yet. They appear here as people sign up.
                 </p>
             ) : (
                 <>
                     <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
                         <div className="w-full sm:max-w-xs">
-                            <label htmlFor="user-search" className="label-mono mb-1.5 block text-base-content/70">Search</label>
+                            <label htmlFor="user-search" className="label-mono mb-1.5 block text-base-content/80">Search</label>
                             <input
                                 id="user-search"
                                 type="search"
@@ -106,7 +106,7 @@ const ManageUsers = () => {
                     </div>
 
                     {visible.length === 0 ? (
-                        <p className="border-[1.5px] border-dashed border-base-content/50 p-10 font-medium text-base-content/70">
+                        <p className="border-[1.5px] border-dashed border-base-content/50 p-10 font-medium text-base-content/80">
                             No users match that filter.{" "}
                             <button type="button" className="text-primary underline" onClick={() => { setSearch(""); setRoleFilter("all"); }}>
                                 Clear filters
@@ -128,9 +128,9 @@ const ManageUsers = () => {
                                 <tbody>
                                     {visible.map((user, idx) => (
                                         <tr key={user?._id} className="hover:bg-base-200/60">
-                                            <td className="label-mono text-base-content/60">{idx + 1}</td>
+                                            <td className="label-mono text-base-content/75">{idx + 1}</td>
                                             <td className="font-semibold">{user?.name || "Not found"}</td>
-                                            <td className="text-base-content/70">{user?.email}</td>
+                                            <td className="text-base-content/80">{user?.email}</td>
                                             <td>
                                                 {user?.status === "blocked" ? <StatusTag tone="error">Blocked</StatusTag> : <StatusTag tone="success">Active</StatusTag>}
                                             </td>

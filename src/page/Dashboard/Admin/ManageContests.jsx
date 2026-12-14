@@ -91,7 +91,7 @@ const ManageContests = () => {
             ) : isError ? (
                 <ErrorState />
             ) : contests.length === 0 ? (
-                <p className="border-[1.5px] border-dashed border-base-content/50 p-10 font-medium text-base-content/70">
+                <p className="border-[1.5px] border-dashed border-base-content/50 p-10 font-medium text-base-content/80">
                     No contests yet. Creators&rsquo; submissions will appear here for review.
                 </p>
             ) : (
@@ -106,12 +106,12 @@ const ManageContests = () => {
                                     onClick={() => setTab(t)}
                                     className={`label-mono border-[1.5px] border-base-content px-3 py-2 ${tab === t ? "bg-base-content text-base-100" : "hover:bg-base-200"}`}
                                 >
-                                    {t} <span className={tab === t ? "text-primary" : "text-base-content/60"}>{countOf(t)}</span>
+                                    {t} <span className={tab === t ? "text-primary" : "text-base-content/75"}>{countOf(t)}</span>
                                 </button>
                             ))}
                         </div>
                         <div className="w-full sm:max-w-xs">
-                            <label htmlFor="contest-search" className="label-mono mb-1.5 block text-base-content/70">Search</label>
+                            <label htmlFor="contest-search" className="label-mono mb-1.5 block text-base-content/80">Search</label>
                             <input
                                 id="contest-search"
                                 type="search"
@@ -124,7 +124,7 @@ const ManageContests = () => {
                     </div>
 
                     {visible.length === 0 ? (
-                        <p className="border-[1.5px] border-dashed border-base-content/50 p-10 font-medium text-base-content/70">
+                        <p className="border-[1.5px] border-dashed border-base-content/50 p-10 font-medium text-base-content/80">
                             Nothing matches.{" "}
                             <button type="button" className="text-primary underline" onClick={() => { setTab("All"); setSearch(""); }}>
                                 Clear filters
@@ -145,9 +145,9 @@ const ManageContests = () => {
                                 <tbody>
                                     {visible.map((contest, idx) => (
                                         <tr key={contest?._id} className="hover:bg-base-200/60">
-                                            <td className="label-mono text-base-content/60">{idx + 1}</td>
+                                            <td className="label-mono text-base-content/75">{idx + 1}</td>
                                             <td className="font-semibold">{contest?.contestName || "Not found"}</td>
-                                            <td className="text-base-content/70">{contest?.creatorEmail}</td>
+                                            <td className="text-base-content/80">{contest?.creatorEmail}</td>
                                             <td><StatusTag tone={STATUS_TONE[contest?.status] || "muted"}>{contest?.status}</StatusTag></td>
                                             <td>
                                                 <div className="flex items-center justify-end gap-2">

@@ -40,7 +40,7 @@ const MyWinningContext = () => {
                     <p className="font-display text-2xl font-semibold">
                         No wins yet, {user?.displayName?.split?.(" ")[0] || "champion"}.
                     </p>
-                    <p className="mt-2 max-w-xl text-base-content/70">Keep competing. Your first win will be listed here.</p>
+                    <p className="mt-2 max-w-xl text-base-content/80">Keep competing. Your first win will be listed here.</p>
                     <Link to="/allContest" className="btn btn-primary mt-5">Browse contests</Link>
                 </div>
             ) : (
@@ -50,13 +50,13 @@ const MyWinningContext = () => {
                             <li key={contest._id} className="flex flex-wrap items-baseline gap-x-6 gap-y-1 border-b border-base-content/40 py-5">
                                 <span className="label-mono text-primary">{String(i + 1).padStart(2, "0")}</span>
                                 <h2 className="min-w-0 flex-1 text-2xl font-semibold">{contest?.contestName}</h2>
-                                <p className="label-mono text-base-content/70">
+                                <p className="label-mono text-base-content/80">
                                     Prize <span className="text-primary">{money(contest?.prize)}</span>
                                 </p>
                             </li>
                         ))}
                     </ol>
-                    <p className="label-mono mt-4 text-base-content/60">Prize delivery is handled by the contest creator.</p>
+                    <p className="label-mono mt-4 text-base-content/75">Prize delivery is handled by the contest creator.</p>
                 </>
             )}
         </div>

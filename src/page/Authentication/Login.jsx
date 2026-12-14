@@ -56,7 +56,7 @@ const Login = () => {
                 <div className="w-full max-w-md">
                     <Link to="/" className="label-mono border-b-[1.5px] border-base-content pb-1">Contest Corner</Link>
                     <h1 className="mt-8 text-5xl font-semibold md:text-6xl">Welcome back.</h1>
-                    <p className="mt-3 text-base-content/70">Sign in to enter contests, track entries and see your rank.</p>
+                    <p className="mt-3 text-base-content/80">Sign in to enter contests, track entries and see your rank.</p>
 
                     <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-8 space-y-5">
                         <div>
@@ -94,7 +94,7 @@ const Login = () => {
 
                     <div className="my-6 flex items-center gap-3">
                         <span className="h-px flex-1 bg-base-content" />
-                        <p className="label-mono text-base-content/60">or</p>
+                        <p className="label-mono text-base-content/75">or</p>
                         <span className="h-px flex-1 bg-base-content" />
                     </div>
 
@@ -103,7 +103,7 @@ const Login = () => {
                         Continue with Google
                     </button>
 
-                    <p className="mt-6 text-sm text-base-content/70">
+                    <p className="mt-6 text-sm text-base-content/80">
                         Don&apos;t have an account?{' '}
                         <Link to="/signUp" className="font-bold text-primary underline underline-offset-4 hover:text-base-content">Sign up</Link>
                     </p>
@@ -114,11 +114,11 @@ const Login = () => {
                 <p className="label-mono text-primary">Issue No. 01</p>
                 <blockquote>
                     <p className="font-display text-5xl font-semibold leading-[1.05]">&ldquo;The best work gets made when there&apos;s a deadline, a prize and a reader.&rdquo;</p>
-                    <footer className="label-mono mt-5 text-base-content/70">&mdash; The Contest Corner credo</footer>
+                    <footer className="label-mono mt-5 text-base-content/80">&mdash; The Contest Corner credo</footer>
                 </blockquote>
                 <dl className="grid grid-cols-3 border-t-[1.5px] border-base-content pt-5">
                     {[['5', 'Categories'], ['24/7', 'Open entries'], ['100%', 'Real prizes']].map(([n, l]) => (
-                        <div key={l}><dd className="font-display text-4xl font-semibold">{n}</dd><dt className="label-mono mt-1 text-base-content/60">{l}</dt></div>
+                        <div key={l}><dd className="font-display text-4xl font-semibold">{n}</dd><dt className="label-mono mt-1 text-base-content/75">{l}</dt></div>
                     ))}
                 </dl>
             </aside>

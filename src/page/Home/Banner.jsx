@@ -31,7 +31,7 @@ const Banner = ({ handleSearch, onTag }) => {
             <div className="mx-auto grid max-w-7xl gap-12 px-4 pb-14 pt-10 sm:px-6 md:pt-16 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:pb-20">
                 {/* Left: message */}
                 <div className="lg:col-span-7">
-                    <p className="label-mono flex items-center gap-3 text-base-content/70">
+                    <p className="label-mono flex items-center gap-3 text-base-content/80">
                         <span className="inline-block h-2.5 w-2.5 bg-primary" aria-hidden="true" />
                         {open.length ? `${open.length} contests open right now` : 'Contests for people who make things'}
                     </p>
@@ -40,7 +40,7 @@ const Banner = ({ handleSearch, onTag }) => {
                         <span className="italic text-primary">Enter</span> it.<br />
                         Win it.
                     </h1>
-                    <p className="mt-8 max-w-xl text-lg text-base-content/75 md:text-xl">
+                    <p className="mt-8 max-w-xl text-lg text-base-content/85 md:text-xl">
                         Writing, marketing, gaming, reviews, business ideas. Pick a brief, submit your best work and compete for real prize money.
                     </p>
 
@@ -52,22 +52,22 @@ const Banner = ({ handleSearch, onTag }) => {
                             name="value"
                             autoComplete="off"
                             placeholder="Search by tag: gaming, book, marketing…"
-                            className="min-w-0 flex-1 bg-transparent px-4 py-4 outline-none placeholder:text-base-content/45"
+                            className="min-w-0 flex-1 bg-transparent px-4 py-4 outline-none placeholder:text-base-content/70"
                         />
                         <button type="submit" className="bg-base-content px-6 font-semibold text-base-100 hover:bg-primary hover:text-primary-content">Search</button>
                     </form>
 
                     <div className="mt-5 flex flex-wrap items-center gap-2">
-                        <span className="label-mono mr-1 text-base-content/55">Try</span>
+                        <span className="label-mono mr-1 text-base-content/75">Try</span>
                         {TAGS.slice(0, 5).map(t => (
                             <button key={t} type="button" onClick={() => onTag(t)} className="label-mono border border-base-content px-2.5 py-1.5 hover:bg-base-content hover:text-base-100">{t}</button>
                         ))}
                     </div>
 
                     <dl className="mt-12 grid max-w-xl grid-cols-3 border-t-[1.5px] border-base-content pt-4">
-                        <div><dt className="label-mono text-base-content/55">Open</dt><dd className="font-display text-4xl font-semibold">{open.length || '—'}</dd></div>
-                        <div><dt className="label-mono text-base-content/55">In prizes</dt><dd className="font-display text-4xl font-semibold">{prizeTotal ? money(prizeTotal) : '—'}</dd></div>
-                        <div><dt className="label-mono text-base-content/55">Entries</dt><dd className="font-display text-4xl font-semibold">{entries || '—'}</dd></div>
+                        <div><dt className="label-mono text-base-content/75">Open</dt><dd className="font-display text-4xl font-semibold">{open.length || '—'}</dd></div>
+                        <div><dt className="label-mono text-base-content/75">In prizes</dt><dd className="font-display text-4xl font-semibold">{prizeTotal ? money(prizeTotal) : '—'}</dd></div>
+                        <div><dt className="label-mono text-base-content/75">Entries</dt><dd className="font-display text-4xl font-semibold">{entries || '—'}</dd></div>
                     </dl>
                 </div>
 
@@ -85,7 +85,7 @@ const Banner = ({ handleSearch, onTag }) => {
                                 <div className="flex items-end justify-between gap-4 p-4">
                                     <div className="min-w-0">
                                         <p className="font-display text-2xl font-semibold leading-tight line-clamp-2">{lead.contestName}</p>
-                                        <p className="label-mono mt-2 text-base-content/60">{timeLeft(lead.deadline) || '—'} left · {lead.participation ?? 0} entries</p>
+                                        <p className="label-mono mt-2 text-base-content/75">{timeLeft(lead.deadline) || '—'} left · {lead.participation ?? 0} entries</p>
                                     </div>
                                     <p className="font-display text-4xl font-semibold leading-none text-primary">{money(lead.prize)}</p>
                                 </div>
@@ -100,7 +100,7 @@ const Banner = ({ handleSearch, onTag }) => {
                                         {second.img && <img src={second.img} alt="" className="h-full w-full object-cover" />}
                                     </div>
                                     <div className="p-3">
-                                        <p className="label-mono text-base-content/60">Also live</p>
+                                        <p className="label-mono text-base-content/75">Also live</p>
                                         <p className="mt-1 font-display text-xl font-semibold leading-none text-primary">{money(second.prize)}</p>
                                         <p className="mt-1 text-sm font-semibold line-clamp-1">{second.contestName}</p>
                                     </div>

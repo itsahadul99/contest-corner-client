@@ -73,7 +73,7 @@ const Sidebar = () => {
                 </nav>
 
                 <div className='border-t-[1.5px] border-base-content px-4 py-3'>
-                    <Link to='/' className='label-mono text-base-content/70 hover:text-primary'>&larr; Back to site</Link>
+                    <Link to='/' className='label-mono text-base-content/80 hover:text-primary'>&larr; Back to site</Link>
                 </div>
             </aside>
 

@@ -12,13 +12,13 @@ const ErrorPage = () => {
                 <p className="label-mono text-primary">Error {status}</p>
                 <h1 className="font-display text-[8rem] font-semibold leading-[0.85] sm:text-[12rem] md:text-[16rem]">{status}</h1>
                 <p className="mt-6 max-w-xl font-display text-3xl font-semibold leading-tight md:text-5xl">This page wandered off the press.</p>
-                <p className="mt-4 max-w-md text-base-content/70">The link may be broken, or the page may have moved. Head back and find a contest worth entering.</p>
+                <p className="mt-4 max-w-md text-base-content/80">The link may be broken, or the page may have moved. Head back and find a contest worth entering.</p>
                 <div className="mt-8 flex flex-wrap gap-3">
                     <Link to="/" className="btn btn-primary">Back to home</Link>
                     <Link to="/allContest" className="btn btn-outline">Browse contests</Link>
                 </div>
             </div>
-            <p className="label-mono border-t-[1.5px] border-base-content pt-3 text-base-content/60">Page not found</p>
+            <p className="label-mono border-t-[1.5px] border-base-content pt-3 text-base-content/75">Page not found</p>
         </main>
     );
 };

@@ -16,7 +16,7 @@ const HowItWorks = () => {
                     <li key={s.title} className="flex flex-col gap-3 border-b border-base-content py-8 last:border-b-0 md:border-b-0 md:px-8 md:first:pl-0 md:last:pr-0">
                         <span className="font-display text-8xl font-semibold leading-none text-primary">{i + 1}</span>
                         <h3 className="text-2xl font-semibold">{s.title}</h3>
-                        <p className="max-w-xs text-base-content/70">{s.text}</p>
+                        <p className="max-w-xs text-base-content/80">{s.text}</p>
                     </li>
                 ))}
             </ol>

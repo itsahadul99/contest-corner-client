@@ -86,11 +86,11 @@ const TaskSubmitModal = ({ setModalOpen, isOpen, contest }) => {
                                 <div className="mt-4">
                                     <p className="border-l-4 border-primary bg-base-200 px-4 py-3 text-sm">
                                         <span className="label-mono mr-1 text-primary">Task</span>{" "}
-                                        <span className="text-base-content/75">{contest?.taskSubmited || contest?.task}</span>
+                                        <span className="text-base-content/85">{contest?.taskSubmited || contest?.task}</span>
                                     </p>
                                     <form onSubmit={handleSubmit} className="mt-4 space-y-4">
                                         <div>
-                                            <label htmlFor="task-answer" className="label-mono mb-1.5 block text-base-content/70">
+                                            <label htmlFor="task-answer" className="label-mono mb-1.5 block text-base-content/80">
                                                 Your answer
                                             </label>
                                             <textarea
@@ -102,7 +102,7 @@ const TaskSubmitModal = ({ setModalOpen, isOpen, contest }) => {
                                                 className="textarea w-full p-4 text-sm"
                                                 placeholder="Submit your entry here (max 500 characters)"
                                             />
-                                            <p className="label-mono mt-1 text-right text-base-content/60">{answer.length}/500</p>
+                                            <p className="label-mono mt-1 text-right text-base-content/75">{answer.length}/500</p>
                                         </div>
                                         {serverError && <p role="alert" className="text-sm font-medium text-error">{serverError}</p>}
                                         <div className="flex justify-end gap-3">

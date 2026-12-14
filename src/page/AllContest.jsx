@@ -99,7 +99,7 @@ const AllContest = () => {
     };
     const clearAll = () => { setSearch(""); setParams({}, { replace: true }); };
 
-    const label = "label-mono mb-1.5 block text-base-content/70";
+    const label = "label-mono mb-1.5 block text-base-content/80";
 
     return (
         <div className="min-h-[calc(100vh-380px)] pb-16">
@@ -152,7 +152,7 @@ const AllContest = () => {
                 </form>
 
                 <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3" aria-live="polite">
-                    <p className="label-mono text-base-content/70">
+                    <p className="label-mono text-base-content/80">
                         {isLoading ? "Loading contests" : `${totalCount} ${totalCount === 1 ? "contest" : "contests"}`}
                         {!isLoading && totalPages > 1 && ` · page ${page + 1} of ${totalPages}`}
                         {isFetching && !isLoading && " · updating"}
@@ -174,7 +174,7 @@ const AllContest = () => {
                     <div className="border-[1.5px] border-dashed border-base-content px-6 py-16">
                         <p className="label-mono text-primary">No results</p>
                         <h2 className="mt-3 text-4xl font-semibold md:text-5xl">Nothing matches that.</h2>
-                        <p className="mt-3 max-w-md text-base-content/70">
+                        <p className="mt-3 max-w-md text-base-content/80">
                             {hasFilters ? "Try loosening a filter or searching a different word." : "No contests are live right now. Check back soon."}
                         </p>
                         {hasFilters && <button type="button" onClick={clearAll} className="btn btn-primary mt-6">Clear filters</button>}
