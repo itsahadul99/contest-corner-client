@@ -44,17 +44,13 @@ const SignUp = () => {
         setIsLoading(true)
         try {
             const img_url = await imageUpload(data.image[0])
-            createUser(data.email, data.password)
-                .then(() => {
-                    setIsLoading(false)
-                    updateUserProfile(data.name, img_url)
-                        .then(() => {
-                            toast.success("Successfully registered!")
-                            navigate(location?.state || '/')
-                        })
-                })
+            await createUser(data.email, data.password)
+            await updateUserProfile(data.name, img_url)
+            toast.success("Successfully registered!")
+            navigate(location?.state || '/', { replace: true })
         } catch (error) {
             toast.error(error?.message || 'Registration failed. Please try again.');
+        } finally {
             setIsLoading(false)
         }
     }

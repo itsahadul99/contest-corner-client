@@ -1,6 +1,6 @@
 import { FcGoogle } from 'react-icons/fc'
 import { TbFidgetSpinner } from 'react-icons/tb'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import useAuth from '../../hooks/useAuth'
 import toast from 'react-hot-toast'
 import { useState } from 'react'
@@ -16,7 +16,7 @@ const Login = () => {
         reset,
         formState: { errors },
     } = useForm()
-    const { signInWithGoogle, signIn } = useAuth()
+    const { signInWithGoogle, signIn, user, loading: authLoading } = useAuth()
     const navigate = useNavigate()
     const location = useLocation()
     const [loading, setLoading] = useState(false)
@@ -24,7 +24,7 @@ const Login = () => {
     const afterLogin = () => {
         toast.success('Successfully logged in!')
         // PrivateRoute stores the originally requested path in location.state.
-        navigate(location?.state || '/')
+        navigate(location?.state || '/', { replace: true })
         setLoading(false)
     }
 
@@ -48,6 +48,9 @@ const Login = () => {
                 setLoading(false)
             })
     }
+
+    // Already signed in (e.g. reopened /login): go straight to where they were headed.
+    if (user && !authLoading && !loading) return <Navigate to={location?.state || '/'} replace />
 
     return (
         <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-7xl lg:grid-cols-2">

@@ -1,4 +1,4 @@
-import { createContext, useEffect, useState } from 'react'
+import { createContext, useEffect, useRef, useState } from 'react'
 import {
   GoogleAuthProvider,
   createUserWithEmailAndPassword,
@@ -23,19 +23,45 @@ const AuthProvider = ({ children }) => {
   const axiosCommon = useAxiosCommon()
   const [loading, setLoading] = useState(true)
 
-  const createUser = (email, password) => {
-    setLoading(true)
-    return createUserWithEmailAndPassword(auth, email, password)
+  // Server session (user row + JWT) per Firebase uid. Shared by the auth
+  // listener and the sign-in helpers so a redirect only happens AFTER the
+  // token exists — otherwise the first protected request 401s and logs out.
+  const sessions = useRef(new Map())
+  const ensureSession = fbUser => {
+    if (!fbUser) return Promise.resolve()
+    const uid = fbUser.uid
+    if (!sessions.current.has(uid)) {
+      const p = (async () => {
+        try {
+          await saveUser(fbUser)
+          const { data } = await axiosCommon.post('/jwt', { email: fbUser.email }, { timeout: 10000 })
+          if (data?.token) localStorage.setItem('access-token', data.token)
+        } catch {
+          localStorage.removeItem('access-token')
+          sessions.current.delete(uid) // allow a retry next time
+        }
+      })()
+      sessions.current.set(uid, p)
+    }
+    return sessions.current.get(uid)
   }
 
-  const signIn = (email, password) => {
-    setLoading(true)
-    return signInWithEmailAndPassword(auth, email, password)
+  const createUser = async (email, password) => {
+    const cred = await createUserWithEmailAndPassword(auth, email, password)
+    await ensureSession(cred.user)
+    return cred
   }
 
-  const signInWithGoogle = () => {
-    setLoading(true)
-    return signInWithPopup(auth, googleProvider)
+  const signIn = async (email, password) => {
+    const cred = await signInWithEmailAndPassword(auth, email, password)
+    await ensureSession(cred.user)
+    return cred
+  }
+
+  const signInWithGoogle = async () => {
+    const cred = await signInWithPopup(auth, googleProvider)
+    await ensureSession(cred.user)
+    return cred
   }
 
   const resetPassword = email => {
@@ -62,7 +88,7 @@ const AuthProvider = ({ children }) => {
       status: 'unblocked',
       img: user?.photoURL || '',
     }
-    const { data } = await axios.put(`${import.meta.env.VITE_API_URL}/user`, userInfo)
+    const { data } = await axios.put(`${import.meta.env.VITE_API_URL}/user`, userInfo, { timeout: 10000 })
     return data
   }
   // onAuthStateChange
@@ -72,21 +98,10 @@ const AuthProvider = ({ children }) => {
       if (!active) return
       setUser(currentUser)
       if (currentUser) {
-        try {
-          // Make sure the user row exists on the server BEFORE minting a token,
-          // so protected requests (which load that row) never 401 right after login.
-          await saveUser(currentUser)
-          const { data } = await axiosCommon.post('/jwt', { email: currentUser?.email })
-          if (active && data.token) {
-            localStorage.setItem('access-token', data.token)
-          }
-        } catch (err) {
-          // Never leave the app stuck on the loading spinner.
-          localStorage.removeItem('access-token')
-        } finally {
-          if (active) setLoading(false)
-        }
+        await ensureSession(currentUser)
+        if (active) setLoading(false)
       } else {
+        sessions.current.clear()
         localStorage.removeItem('access-token')
         if (active) setLoading(false)
       }
