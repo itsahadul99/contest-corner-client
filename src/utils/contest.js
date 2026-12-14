@@ -48,6 +48,7 @@ export const PHASES = {
     live: { label: 'Live', tone: 'solid', hint: 'Open for entries.' },
     closed: { label: 'Closed', tone: 'outline', hint: 'Deadline passed. Pick a winner.' },
     completed: { label: 'Completed', tone: 'success', hint: 'Winner declared.' },
+    cancelled: { label: 'Cancelled', tone: 'muted', hint: 'Cancelled. Every entry fee was refunded.' },
 }
 
 export const phaseOf = c => {
@@ -56,6 +57,7 @@ export const phaseOf = c => {
     if (c.status === 'Draft') return 'draft'
     if (c.status === 'Pending') return 'review'
     if (c.status === 'Rejected') return 'rejected'
+    if (c.status === 'Cancelled') return 'cancelled'
     if (c.contestResult === 'Declared Winner') return 'completed'
     const d = toDate(c.deadline)
     return d && d < new Date() ? 'closed' : 'live'

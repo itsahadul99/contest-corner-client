@@ -6,7 +6,8 @@ import DashboardHelmet from "../../../components/DashboardHelmet";
 import Spinner from "../../../components/shared/Spinner";
 import ErrorState from "../../../components/shared/ErrorState";
 import DashHeader from "../../../components/shared/DashHeader";
-import { money } from "../../../utils/contest";
+import { money, formatDate } from "../../../utils/contest";
+import StatusTag from "../../../components/shared/StatusTag";
 import { queryKeys } from "../../../utils/queryKeys";
 
 const MyWinningContext = () => {
@@ -53,10 +54,18 @@ const MyWinningContext = () => {
                                 <p className="label-mono text-base-content/80">
                                     Prize <span className="text-primary">{money(contest?.prize)}</span>
                                 </p>
+                                {contest?.payout?.status === "paid" ? (
+                                    <p className="flex items-center gap-2">
+                                        <StatusTag tone="success">Paid</StatusTag>
+                                        <span className="label-mono text-base-content/75">{formatDate(contest.payout.paidAt)} · ref {contest.payout.reference}</span>
+                                    </p>
+                                ) : (
+                                    <StatusTag tone="warn">Payout pending</StatusTag>
+                                )}
                             </li>
                         ))}
                     </ol>
-                    <p className="label-mono mt-4 text-base-content/75">Prize delivery is handled by the contest creator.</p>
+                    <p className="label-mono mt-4 text-base-content/75">Prizes are paid out by the platform admin. You will see the payment reference here once it is sent.</p>
                 </>
             )}
         </div>

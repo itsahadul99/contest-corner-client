@@ -44,4 +44,5 @@ export const queryKeys = {
   submittedTasks: () => ['submittedTask'],
   contestSubmissions: id => ['contestSubmissions', id],
   winningContests: email => ['winningContest', email],
+  payouts: status => ['payouts', status || 'all'],
 }

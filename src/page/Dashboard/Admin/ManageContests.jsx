@@ -7,6 +7,7 @@ import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import useContests from "../../../hooks/useContests";
 import { queryKeys } from "../../../utils/queryKeys";
 import { PHASES, phaseOf, money, formatDate } from "../../../utils/contest";
+import { cancelContest } from "../../../utils/cancelContest";
 import DashboardHelmet from "../../../components/DashboardHelmet";
 import Spinner from "../../../components/shared/Spinner";
 import ErrorState from "../../../components/shared/ErrorState";
@@ -20,6 +21,7 @@ const TABS = [
     { key: "closed", label: "Closed" },
     { key: "completed", label: "Completed" },
     { key: "rejected", label: "Rejected" },
+    { key: "cancelled", label: "Cancelled" },
 ];
 
 const ManageContests = () => {
@@ -172,6 +174,9 @@ const ManageContests = () => {
                                                     <p className="label-mono mt-1 text-base-content/75">
                                                         {money(c.prize)} prize · {c.entryFee > 0 ? money(c.entryFee) : "free"} · {c.participation || 0} entries · ends {formatDate(c.deadline) || "—"}
                                                     </p>
+                                                    {phase === "cancelled" && c.cancelReason && (
+                                                        <p className="mt-1 text-sm text-base-content/80">Cancelled: {c.cancelReason}</p>
+                                                    )}
                                                     {phase === "rejected" && c.rejectionReason && (
                                                         <p className="mt-1 text-sm text-error">Reason: {c.rejectionReason}</p>
                                                     )}
@@ -188,6 +193,9 @@ const ManageContests = () => {
                                                         )}
                                                         {(phase === "review" || phase === "rejected" || phase === "live") && (
                                                             <Link to={`/dashboard/editContest/${c._id}`} aria-label={`Edit ${c.contestName}`} className="btn btn-outline btn-xs">Edit</Link>
+                                                        )}
+                                                        {(phase === "live" || phase === "closed") && hasEntries && (
+                                                            <button onClick={() => cancelContest(axiosSecure, c, () => { refetch(); syncPublicLists(); })} className="btn btn-outline btn-xs">Cancel & refund</button>
                                                         )}
                                                         <button
                                                             onClick={() => handleDelete(c)}

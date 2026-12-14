@@ -36,7 +36,9 @@ const MyParticipantContest = () => {
     // winner-declaration flow changed.
     const outcome = (entry) => {
         const contest = entry?.contest;
+        if (entry?.status === "Refunded") return { label: "Refunded", tone: "muted" };
         if (!contest) return { label: "Contest removed", tone: "muted" };
+        if (contest.status === "Cancelled") return { label: "Cancelled", tone: "muted" };
         if (contest.contestResult === "Declared Winner") {
             return contest.winnerEmail === user?.email
                 ? { label: "You won", tone: "solid" }

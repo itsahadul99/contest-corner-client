@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import { FaRegBookmark, FaUsers, FaPlus, FaInbox, FaUserCheck, FaRegUser } from "react-icons/fa";
+import { FaRegBookmark, FaUsers, FaPlus, FaInbox, FaUserCheck, FaRegUser, FaReceipt, FaMoneyCheckAlt } from "react-icons/fa";
 import { FaTrophy } from "react-icons/fa6";
 import { MdManageHistory } from "react-icons/md";
 import { BsFillHouseAddFill } from "react-icons/bs";
@@ -19,6 +19,7 @@ const DashboardMenu = ({ role }) => {
             <MenuItem icon={FaUserCheck} label='Participated' address='myContest' />
             <MenuItem icon={FaTrophy} label='My Wins' address='myWinningContest' />
             <MenuItem icon={FaRegBookmark} label='Saved contests' address='saved' />
+            <MenuItem icon={FaReceipt} label='Payments' address='payments' />
 
             {canCreate && (
                 <>
@@ -34,6 +35,7 @@ const DashboardMenu = ({ role }) => {
                     <Label>Administer</Label>
                     <MenuItem icon={FaUsers} label='Manage Users' address='manageUser' />
                     <MenuItem icon={MdManageHistory} label='Manage Contests' address='manageContest' />
+                    <MenuItem icon={FaMoneyCheckAlt} label='Payouts' address='payouts' />
                 </>
             )}
 

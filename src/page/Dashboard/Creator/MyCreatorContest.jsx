@@ -12,6 +12,7 @@ import DashHeader from "../../../components/shared/DashHeader";
 import StatusTag from "../../../components/shared/StatusTag";
 import { queryKeys } from "../../../utils/queryKeys";
 import { PHASES, phaseOf, formatDate, money } from "../../../utils/contest";
+import { cancelContest } from "../../../utils/cancelContest";
 
 const TABS = [
     { key: "all", label: "All" },
@@ -21,6 +22,7 @@ const TABS = [
     { key: "closed", label: "Closed" },
     { key: "completed", label: "Completed" },
     { key: "rejected", label: "Rejected" },
+    { key: "cancelled", label: "Cancelled" },
 ];
 
 const MyCreatorContest = () => {
@@ -135,6 +137,9 @@ const MyCreatorContest = () => {
                                                         {money(contest?.prize)} prize · ends {formatDate(contest?.deadline) || "not set"}
                                                     </p>
                                                     <p className="mt-1 text-sm text-base-content/80">{PHASES[phase]?.hint}</p>
+                                                    {phase === "cancelled" && contest?.cancelReason && (
+                                                        <p className="mt-1 text-sm text-base-content/80">Reason: {contest.cancelReason}</p>
+                                                    )}
                                                     {phase === "rejected" && contest?.rejectionReason && (
                                                         <p className="mt-1 border-l-4 border-error pl-3 text-sm">
                                                             <span className="label-mono text-error">Admin feedback</span><br />{contest.rejectionReason}
@@ -165,6 +170,9 @@ const MyCreatorContest = () => {
                                                             >
                                                                 {phase === "rejected" ? "Edit & resubmit" : "Edit"}
                                                             </Link>
+                                                        )}
+                                                        {(phase === "live" || phase === "closed") && hasEntries && (
+                                                            <button onClick={() => cancelContest(axiosSecure, contest, refetch)} className="btn btn-outline btn-xs">Cancel & refund</button>
                                                         )}
                                                         <button
                                                             disabled={hasEntries}

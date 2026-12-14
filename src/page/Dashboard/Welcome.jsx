@@ -108,6 +108,12 @@ const Welcome = () => {
                                         <span className="label-mono">Review →</span>
                                     </Link>
                                 )}
+                                {stats.pendingPayouts > 0 && (
+                                    <Link to="/dashboard/payouts" className="mb-4 flex items-center justify-between gap-3 border-[1.5px] border-base-content p-4">
+                                        <span className="font-semibold">{stats.pendingPayouts} prize{stats.pendingPayouts > 1 ? 's' : ''} to pay out ({money(stats.pendingPayoutAmount)})</span>
+                                        <span className="label-mono text-primary">Pay →</span>
+                                    </Link>
+                                )}
                                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                                     <Stat label="Users" value={stats.users} hint={`${stats.creators} creators`} />
                                     <Stat label="Contests" value={stats.contests} hint={`${stats.accepted} live`} />

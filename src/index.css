@@ -140,3 +140,10 @@
   .hover\:bg-gray-800:hover { background-color: color-mix(in srgb, oklch(var(--bc)) 88%, transparent); }
   .focus\:bg-gray-200:focus { background-color: oklch(var(--b3)); }
 }
+
+/* Print: show only the receipt. */
+@media print {
+  body * { visibility: hidden; }
+  #receipt, #receipt * { visibility: visible; }
+  #receipt { position: absolute; left: 0; top: 0; width: 100%; max-width: none; }
+}
