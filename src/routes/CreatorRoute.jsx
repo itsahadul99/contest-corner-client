@@ -10,7 +10,7 @@ const CreatorRoute = ({ children }) => {
     if (loading || isLoading) {
         return <div><Spinner /></div>
     }
-    if (user && role === 'creator') return children;
+    if (user && (role === 'creator' || role === 'admin')) return children;
     return <Navigate to='/login' state={location?.pathname}></Navigate>
 };
 

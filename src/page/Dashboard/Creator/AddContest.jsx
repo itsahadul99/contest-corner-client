@@ -20,7 +20,7 @@ const AddContest = () => {
     const [errors, setErrors] = useState({})
     const [startDate, setStartDate] = useState(new Date())
     const axiosSecure = useAxiosSecure()
-    const { status } = useRole()
+    const { status, role } = useRole()
     const { user } = useAuth()
     const navigate = useNavigate()
     const queryClient = useQueryClient()
@@ -67,10 +67,10 @@ const AddContest = () => {
                 // New contest appears under admin review + in "my contests".
                 queryClient.invalidateQueries({ queryKey: queryKeys.contests.root })
                 queryClient.invalidateQueries({ queryKey: queryKeys.myCreated(user?.email) })
-                navigate('/dashboard/myCreated')
+                navigate(role === 'admin' ? '/dashboard/manageContest' : '/dashboard/myCreated')
                 Swal.fire({
                     title: "Success!",
-                    text: "You added the contest. Wait for admin approval",
+                    text: role === 'admin' ? "Contest added and published." : "You added the contest. Wait for admin approval",
                     icon: "success"
                 })
             } else {

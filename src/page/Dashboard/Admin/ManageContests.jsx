@@ -6,6 +6,7 @@ import useContests from "../../../hooks/useContests";
 import CommentModal from "../../../components/CommentModal";
 import { queryKeys } from "../../../utils/queryKeys";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import DashboardHelmet from "../../../components/DashboardHelmet";
 import Spinner from "../../../components/shared/Spinner";
 import ErrorState from "../../../components/shared/ErrorState";
@@ -171,6 +172,13 @@ const ManageContests = () => {
                                                     >
                                                         Note
                                                     </button>
+                                                    <Link
+                                                        to={`/dashboard/editContest/${contest._id}`}
+                                                        aria-label={`Edit ${contest?.contestName || "contest"}`}
+                                                        className="btn btn-outline btn-xs"
+                                                    >
+                                                        Edit
+                                                    </Link>
                                                     <button
                                                         onClick={() => handleDelete(contest._id)}
                                                         aria-label={`Delete ${contest?.contestName || "contest"}`}

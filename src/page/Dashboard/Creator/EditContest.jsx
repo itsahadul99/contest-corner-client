@@ -8,12 +8,14 @@ import { useEffect, useState } from "react";
 import { imageUpload } from "../../../utils";
 import Swal from "sweetalert2";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
+import useRole from "../../../hooks/useRole";
 import DashboardHelmet from "../../../components/DashboardHelmet";
 import Spinner from "../../../components/shared/Spinner";
 import { queryKeys } from "../../../utils/queryKeys";
 
 const EditContest = () => {
     const { id } = useParams()
+    const { role } = useRole()
     const axiosSecure = useAxiosSecure()
     const queryClient = useQueryClient()
     const navigate = useNavigate()
@@ -49,7 +51,10 @@ const EditContest = () => {
         if (!(parseFloat(form.price.value) > 0)) nextErrors.price = 'Prize amount must be greater than 0'
         if (parseFloat(form.entryFee.value) < 0) nextErrors.entryFee = 'Entry fee cannot be negative'
         setErrors(nextErrors)
-        if (Object.keys(nextErrors).length) return
+        if (Object.keys(nextErrors).length) {
+            setLoading(false)
+            return
+        }
         const contestData = {
             contestName: form.name.value.trim(),
             tags: form.type.value,
@@ -65,13 +70,13 @@ const EditContest = () => {
             const file = form.image.files?.[0]
             contestData.img = file ? await imageUpload(file) : contest?.img
             const { data } = await axiosSecure.patch(`/contests/update/${id}`, contestData)
-            if (data.modifiedCount > 0) {
+            if (data.matchedCount > 0) {
                 // Edited content (name/task/prize/deadline) must refresh cached
                 // listings, the details page and the edit form.
                 queryClient.invalidateQueries({ queryKey: queryKeys.contests.root })
                 queryClient.invalidateQueries({ queryKey: queryKeys.contests.details(id) })
                 queryClient.invalidateQueries({ queryKey: queryKeys.contests.edit(id) })
-                navigate('/dashboard/myCreated')
+                navigate(role === 'admin' ? '/dashboard/manageContest' : '/dashboard/myCreated')
                 const wasLive = contest?.status === 'Accepted'
                 Swal.fire({
                     title: 'Updated!',
