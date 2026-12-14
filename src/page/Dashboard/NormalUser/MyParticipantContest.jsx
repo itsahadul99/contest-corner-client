@@ -44,12 +44,15 @@ const MyParticipantContest = () => {
                 ? { label: "You won", tone: "solid" }
                 : { label: "Not selected", tone: "error" };
         }
+        if (entry?.submission?.shortlisted) return { label: "Shortlisted", tone: "solid" };
+        if (entry?.submission) return { label: "Submitted", tone: "success" };
         return { label: "Awaiting result", tone: "warn" };
     };
 
     const canSubmit = (entry) => {
         const contest = entry?.contest;
-        return !!contest && contest.status === "Accepted" && contest.contestResult !== "Declared Winner";
+        const open = !contest?.deadline || new Date(contest.deadline) > new Date();
+        return !!contest && entry?.status !== "Refunded" && contest.status === "Accepted" && contest.contestResult !== "Declared Winner" && open;
     };
 
     return (
@@ -91,7 +94,10 @@ const MyParticipantContest = () => {
                                     const result = outcome(entry);
                                     return (
                                         <tr key={entry?._id} className="hover:bg-base-200/60">
-                                            <td className="font-semibold">{entry?.contestName || "Not found"}</td>
+                                            <td className="font-semibold">
+                                                {entry?.contestName || "Not found"}
+                                                {entry?.submission?.feedback && <span className="mt-1 block border-l-4 border-base-content pl-3 text-sm font-normal"><span className="label-mono block text-base-content/75">Creator feedback</span>{entry.submission.feedback}</span>}
+                                            </td>
                                             <td className="label-mono text-base-content/75">{entry?.transactionId}</td>
                                             <td className="font-bold text-primary">{money(entry?.prize)}</td>
                                             <td><StatusTag tone={result.tone}>{result.label}</StatusTag></td>
@@ -100,9 +106,9 @@ const MyParticipantContest = () => {
                                                     disabled={!canSubmit(entry)}
                                                     onClick={() => openModal(entry)}
                                                     className="btn btn-primary btn-sm disabled:cursor-not-allowed disabled:opacity-40"
-                                                    title={canSubmit(entry) ? "Submit your task" : "Submissions closed"}
+                                                    title={canSubmit(entry) ? (entry.submission ? "Edit your submission" : "Submit your task") : "Submissions closed"}
                                                 >
-                                                    Submit task
+                                                    {entry.submission ? "Edit submission" : "Submit task"}
                                                 </button>
                                             </td>
                                         </tr>
@@ -122,6 +128,7 @@ const MyParticipantContest = () => {
                                         <h2 className="text-xl font-semibold">{entry?.contestName || "Not found"}</h2>
                                         <StatusTag tone={result.tone}>{result.label}</StatusTag>
                                     </div>
+                                    {entry?.submission?.feedback && <p className="border-l-4 border-base-content pl-3 text-sm"><span className="label-mono block text-base-content/75">Creator feedback</span>{entry.submission.feedback}</p>}
                                     <p className="label-mono break-all text-base-content/75">
                                         Prize <span className="text-primary">{money(entry?.prize)}</span> / {entry?.transactionId}
                                     </p>
@@ -130,7 +137,7 @@ const MyParticipantContest = () => {
                                         onClick={() => openModal(entry)}
                                         className="btn btn-primary btn-sm disabled:cursor-not-allowed disabled:opacity-40"
                                     >
-                                        {canSubmit(entry) ? "Submit task" : "Submissions closed"}
+                                        {canSubmit(entry) ? (entry.submission ? "Edit submission" : "Submit task") : "Submissions closed"}
                                     </button>
                                 </li>
                             );
