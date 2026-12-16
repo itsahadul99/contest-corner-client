@@ -38,7 +38,7 @@ const Block = ({ title, children }) => (
 );
 
 // A plain "user" can apply to host contests; an admin approves in Manage Users.
-const CreatorApplication = ({ request }) => {
+export const CreatorApplication = ({ request }) => {
     const axiosSecure = useAxiosSecure()
     const queryClient = useQueryClient()
     const [note, setNote] = useState('')

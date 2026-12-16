@@ -35,12 +35,17 @@ const ContestDetails = () => {
     const registerLabel = () => {
         if (isWinnerDeclared) return "Contest closed";
         if (deadlinePassed) return "Deadline passed";
+        if (!user) return free ? "Log in to join for free" : `Log in to register · ${money(entryFee)}`;
         if (isOwn) return "You created this contest";
         if (isBlocked) return "You're blocked from joining";
         return free ? "Join for free" : `Register · ${money(entryFee)}`;
     };
 
     const handleRegistration = () => {
+        if (!user) {
+            toast("Log in to join this contest.");
+            return navigate("/login", { state: `/payment/${_id}` });
+        }
         if (isBlocked) return toast.error("You are blocked by Admin & can't registration");
         if (isOwn) return toast.error("You can't enter your own contest.");
         if (isWinnerDeclared) return toast.error("This contest winner is already declared. You can't join this!!");
@@ -76,7 +81,7 @@ const ContestDetails = () => {
                     <div className="lg:col-span-7">
                         <figure className="border-[1.5px] border-base-content bg-base-200 p-2">
                             {img ? (
-                                <img src={img} alt={`${contestName || "Contest"} cover`} className="aspect-[4/3] w-full border-[1.5px] border-base-content object-cover" />
+                                <img src={img} alt={`${contestName || "Contest"} cover`} className="aspect-[4/3] w-full border-[1.5px] border-base-content object-fill object-center" />
                             ) : (
                                 <div className="grid aspect-[4/3] w-full place-items-center border-[1.5px] border-base-content font-display text-9xl text-base-content/20">{contestName?.[0]}</div>
                             )}

@@ -199,6 +199,10 @@ const SignUp = () => {
                     </form>
 
                     <p className='mt-6 text-sm text-base-content/80'>
+                        Want to host contests? Create your account, then apply on the{' '}
+                        <Link to='/becomeCreator' className='font-bold underline underline-offset-4'>Become a creator</Link> page.
+                    </p>
+                    <p className='mt-3 text-sm text-base-content/80'>
                         Already have an account?{' '}
                         <Link to='/login' className='font-bold text-primary underline underline-offset-4 hover:text-base-content'>Log in</Link>
                     </p>

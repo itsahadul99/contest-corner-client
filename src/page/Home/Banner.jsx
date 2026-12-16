@@ -78,7 +78,7 @@ const Banner = ({ handleSearch, onTag }) => {
                             <Link to={`/contestDetails/${lead._id}`} className="group relative block border-[1.5px] border-base-content bg-base-100 shadow-hard transition-transform duration-150 hover:-translate-x-1 hover:-translate-y-1">
                                 <div className="aspect-[4/5] overflow-hidden border-b-[1.5px] border-base-content bg-base-200">
                                     {lead.img
-                                        ? <img src={lead.img} alt="" className="h-full w-full object-cover" />
+                                        ? <img src={lead.img} alt="" className="h-full w-full object-fill object-center" />
                                         : <div className="grid h-full place-items-center font-display text-[10rem] text-base-content/15">{lead.contestName?.[0]}</div>}
                                 </div>
                                 <span className="label-mono absolute left-0 top-0 border-b-[1.5px] border-r-[1.5px] border-base-content bg-primary px-3 py-2 text-primary-content">Nº 1 · Most entered</span>
@@ -97,7 +97,7 @@ const Banner = ({ handleSearch, onTag }) => {
                                     className="absolute -bottom-8 -left-4 hidden w-44 border-[1.5px] border-base-content bg-base-100 shadow-soft transition-transform duration-150 hover:-translate-y-1 sm:block lg:-left-10 lg:w-52"
                                 >
                                     <div className="aspect-square overflow-hidden border-b-[1.5px] border-base-content bg-base-200">
-                                        {second.img && <img src={second.img} alt="" className="h-full w-full object-cover" />}
+                                        {second.img && <img src={second.img} alt="" className="h-full w-full object-fill object-center" />}
                                     </div>
                                     <div className="p-3">
                                         <p className="label-mono text-base-content/75">Also live</p>

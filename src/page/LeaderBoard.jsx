@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import PageHero from "../components/shared/PageHero";
 import Spinner from "../components/shared/Spinner";
 import ErrorState from "../components/shared/ErrorState";
-import useAxiosSecure from "../hooks/useAxiosSecure";
+import useAxiosCommon from "../hooks/useAxiosCommon";
 import Container from "../components/shared/Container";
 import useAuth from "../hooks/useAuth";
 import HelmetTitle from "../components/HelmetTitle";
@@ -16,7 +16,7 @@ const RANK_SIZE = {
 };
 
 const LeaderBoard = () => {
-    const axiosSecure = useAxiosSecure();
+    const axiosSecure = useAxiosCommon();
     const { user } = useAuth();
     const { data: leaderBoard = [], isLoading, isError } = useQuery({
         queryKey: queryKeys.leaderBoard(),

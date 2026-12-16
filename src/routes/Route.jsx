@@ -28,6 +28,7 @@ import Payments from "../page/Dashboard/Payments";
 import Notifications from "../page/Dashboard/Notifications";
 import Payouts from "../page/Dashboard/Admin/Payouts";
 import Preparation from "../page/Preparation/Preparation";
+import BecomeCreator from "../page/BecomeCreator";
 
 const router = createBrowserRouter([
     {
@@ -46,7 +47,7 @@ const router = createBrowserRouter([
             {
                 path: '/contestDetails/:id',
                 loader: ({ params }) => fetch(`${import.meta.env.VITE_API_URL}/contestDetails/${params.id}`),
-                element: <PrivateRoute><ContestDetails /></PrivateRoute>
+                element: <ContestDetails />
             },
             {
                 path: '/payment/:id',
@@ -55,7 +56,11 @@ const router = createBrowserRouter([
             },
             {
                 path: '/leaderBoard',
-                element: <PrivateRoute><LeaderBoard /></PrivateRoute>
+                element: <LeaderBoard />
+            },
+            {
+                path: '/becomeCreator',
+                element: <PrivateRoute><BecomeCreator /></PrivateRoute>
             },
             {
                 path: '/preparation',

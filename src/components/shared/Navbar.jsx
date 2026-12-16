@@ -10,6 +10,7 @@ const NAV = [
     { to: '/allContest', label: 'Contests' },
     { to: '/leaderBoard', label: 'Leaderboard' },
     { to: '/preparation', label: 'Prepare' },
+    { to: '/becomeCreator', label: 'Host a contest' },
 ];
 
 const linkClass = ({ isActive }) =>

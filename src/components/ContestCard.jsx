@@ -12,13 +12,15 @@ const ContestCard = ({ contest }) => {
         <article className="group relative flex h-full flex-col border-[1.5px] border-base-content bg-base-100 transition-[transform,box-shadow] duration-150 hover:-translate-x-1 hover:-translate-y-1 hover:shadow-hard">
             <Link to={`/contestDetails/${_id}`} className="relative block aspect-[4/3] overflow-hidden border-b-[1.5px] border-base-content bg-base-200" aria-label={`View ${contestName}`}>
                 {img
-                    ? <img src={img} alt="" loading="lazy" className={`h-full w-full object-cover ${ended ? 'grayscale' : ''}`} />
+                    ? <img src={img} alt="" loading="lazy" className={`h-full w-full object-fill object-center ${ended ? 'grayscale' : ''}`} />
                     : <div className="grid h-full w-full place-items-center font-display text-7xl text-base-content/20">{contestName?.[0]}</div>}
-                <span className="label-mono absolute left-0 top-0 bg-base-100 px-2.5 py-1.5 border-r-[1.5px] border-b-[1.5px] border-base-content capitalize">{tags || 'General'}</span>
-                {ended && <span className="label-mono absolute bottom-0 left-0 bg-base-content px-2.5 py-1.5 text-base-100">Closed</span>}
             </Link>
 
             <div className="flex flex-1 flex-col p-5">
+                <div className="mb-3 flex items-center gap-2">
+                    <span className="label-mono border-[1.5px] border-base-content px-2 py-1 capitalize">{tags || 'General'}</span>
+                    {ended && <span className="label-mono bg-base-content px-2 py-1 text-base-100">Closed</span>}
+                </div>
                 <div className="flex items-start justify-between gap-3">
                     <div>
                         <p className="label-mono text-base-content/75">Prize pool</p>
